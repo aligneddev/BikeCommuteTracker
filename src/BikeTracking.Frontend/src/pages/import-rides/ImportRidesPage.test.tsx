@@ -423,6 +423,47 @@ describe('ImportRidesPage', () => {
     })
   })
 
+  it('shows the bike on each preview row and surfaces unknown bike errors', async () => {
+    mockPreviewImportCsv.mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: {
+        importJobId: 141,
+        totalRows: 2,
+        validRows: 1,
+        invalidRows: 1,
+        duplicateRows: 0,
+        requiresDuplicateResolution: false,
+        rows: [
+          {
+            rowNumber: 1, date: '2026-04-14', miles: 8.2, isValid: true, errors: [],
+            duplicateMatches: [], bikeCode: 'COMM',
+          },
+          {
+            rowNumber: 2, date: '2026-04-15', miles: 8.2, isValid: false, bikeCode: 'NOPE',
+            errors: [{ rowNumber: 2, code: 'UNKNOWN_BIKE', message: "Bike 'NOPE' is not one of your active bikes.", field: 'Bike' }],
+            duplicateMatches: [],
+          },
+        ],
+      },
+    })
+
+    render(
+      <BrowserRouter>
+        <ImportRidesPage />
+      </BrowserRouter>
+    )
+
+    const fileInput = screen.getByLabelText(/select csv file/i) as HTMLInputElement
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['Date,Miles,Bike\n2026-04-14,8.2,COMM'], 'rides.csv', { type: 'text/csv' })] },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /preview import/i }))
+
+    expect(await screen.findByText('(Bike COMM)')).toBeInTheDocument()
+    expect(screen.getByText(/bike: bike 'nope' is not one of your active bikes\./i)).toBeInTheDocument()
+  })
+
   it('shows error when selected file is not csv', async () => {
     render(
       <BrowserRouter>

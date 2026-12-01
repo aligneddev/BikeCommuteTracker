@@ -12,6 +12,7 @@ Local-first Bike Tracking application built with .NET Aspire orchestration, .NET
 - Manual bike expense entry with date, amount, optional note, and optional receipt
 - Expense history with date filtering, inline edit, soft delete, and receipt management
 - Dashboard expense summary with manual totals, oil-change savings, and net position
+- Multiple bikes with a unique 4-letter ID, optional picture and starting miles; choose a bike per ride, preset, or CSV import (`Bike` column); miles-per-bike pies on Year Stats and Advanced Stats
 
 ## Project Structure
 

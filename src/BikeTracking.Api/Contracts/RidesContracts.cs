@@ -39,7 +39,8 @@ public sealed record RecordRideRequest(
     [property: Range(1, long.MaxValue, ErrorMessage = "Selected preset id must be greater than 0")]
         long? SelectedPresetId = null,
     [property: MaxLength(64, ErrorMessage = "Import source must be 64 characters or fewer")]
-        string? ImportSource = null
+        string? ImportSource = null,
+    long? BikeId = null
 );
 
 public sealed record RecordRideSuccessResponse(
@@ -77,7 +78,8 @@ public sealed record RidePresetDto(
     int DurationMinutes,
     decimal Miles,
     DateTime? LastUsedAtUtc,
-    DateTime UpdatedAtUtc
+    DateTime UpdatedAtUtc,
+    long? BikeId = null
 );
 
 public sealed record RidePresetsResponse(
@@ -116,7 +118,8 @@ public sealed record UpsertRidePresetRequest(
         200,
         ErrorMessage = "Miles must be greater than 0 and less than or equal to 200"
     )]
-        decimal Miles
+        decimal Miles,
+    long? BikeId = null
 );
 
 public sealed record DeleteRidePresetResponse(long PresetId, DateTime DeletedAtUtc, string Message);
@@ -160,7 +163,8 @@ public sealed record EditRideRequest(
         5,
         ErrorMessage = "Primary travel direction must be 5 characters or fewer"
     )]
-        string? PrimaryTravelDirection = null
+        string? PrimaryTravelDirection = null,
+    long? BikeId = null
 );
 
 public sealed record EditRideResponse(long RideId, int NewVersion, string Message);
@@ -196,7 +200,9 @@ public sealed record RideHistoryRow(
     int? Difficulty = null,
     string? PrimaryTravelDirection = null,
     int? WindResistanceRating = null,
-    string? ImportSource = null
+    string? ImportSource = null,
+    long? BikeId = null,
+    string? BikeCode = null
 );
 
 /// <summary>

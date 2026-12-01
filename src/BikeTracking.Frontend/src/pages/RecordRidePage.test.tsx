@@ -11,6 +11,10 @@ vi.mock('../services/ridesService', () => ({
   COMPASS_DIRECTIONS: ['North', 'NE', 'East', 'SE', 'South', 'SW', 'West', 'NW'],
 }))
 
+vi.mock('../services/bikes-api', () => ({
+  getBikes: vi.fn(),
+}))
+
 vi.mock('../utils/windResistance', () => ({
   suggestDifficulty: vi.fn().mockReturnValue(null),
 }))
@@ -40,16 +44,26 @@ vi.mock('../services/pwa/bootstrap', () => ({
 
 import * as ridesService from '../services/ridesService'
 import * as pwaBootstrap from '../services/pwa/bootstrap'
+import * as bikesApi from '../services/bikes-api'
 
 const mockGetGasPrice = vi.mocked(ridesService.getGasPrice)
 const mockGetRideWeather = vi.mocked(ridesService.getRideWeather)
 const mockGetRidePresets = vi.mocked(ridesService.getRidePresets)
 const mockRecordRide = vi.mocked(ridesService.recordRide)
 const mockGetPwaSnapshot = vi.mocked(pwaBootstrap.getPwaSnapshot)
+const mockGetBikes = vi.mocked(bikesApi.getBikes)
+
+function testBike(bikeId: number, bikeCode: string, isRetired = false): bikesApi.Bike {
+  return {
+    bikeId, name: `Bike ${bikeCode}`, bikeCode, hasPicture: false, startingMiles: 0,
+    rideMiles: 0, totalMiles: 0, rideCount: 0, isRetired, version: 1,
+  }
+}
 
 describe('RecordRidePage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockGetBikes.mockResolvedValue({ ok: true, status: 200, data: { bikes: [] } })
     mockGetGasPrice.mockResolvedValue({
       date: new Date().toISOString().slice(0, 10),
       pricePerGallon: null,
@@ -343,6 +357,95 @@ describe('RecordRidePage', () => {
       expect((screen.getByLabelText(/relative humidity/i) as HTMLInputElement).value).toBe('81')
       expect((screen.getByLabelText(/cloud cover/i) as HTMLInputElement).value).toBe('72')
       expect((screen.getByLabelText(/precipitation type/i) as HTMLInputElement).value).toBe('rain')
+    })
+  })
+  describe('bike selection', () => {
+    const renderPage = () =>
+      render(
+        <BrowserRouter>
+          <RecordRidePage />
+        </BrowserRouter>
+      )
+
+    const preset = (bikeId: number | null) => ({
+      presetId: 11,
+      name: 'Commute',
+      primaryDirection: 'NE' as const,
+      periodTag: 'afternoon' as const,
+      exactStartTimeLocal: '17:35',
+      durationMinutes: 32,
+      miles: 8.6,
+      lastUsedAtUtc: null,
+      updatedAtUtc: new Date().toISOString(),
+      bikeId,
+    })
+
+    it('hides the bike selector when the rider has no bikes', async () => {
+      renderPage()
+
+      await screen.findByLabelText(/miles/i)
+      expect(screen.queryByLabelText('Bike')).not.toBeInTheDocument()
+    })
+
+    it('defaults to the last used bike and sends bikeId on submit', async () => {
+      mockGetBikes.mockResolvedValue({
+        ok: true, status: 200,
+        data: { bikes: [testBike(1, 'AAAA'), testBike(2, 'BBBB')], lastUsedBikeId: 2 },
+      })
+      mockRecordRide.mockResolvedValue({ rideId: 9, riderId: 1, savedAtUtc: '', eventStatus: 'Queued' })
+      renderPage()
+
+      const select = (await screen.findByLabelText('Bike')) as HTMLSelectElement
+      await waitFor(() => expect(select.value).toBe('2'))
+      fireEvent.change(screen.getByLabelText(/miles/i), { target: { value: '10' } })
+      fireEvent.click(screen.getByRole('button', { name: /record ride/i }))
+
+      await waitFor(() =>
+        expect(mockRecordRide).toHaveBeenCalledWith(expect.objectContaining({ bikeId: 2 }))
+      )
+    })
+
+    it('lets the rider choose No bike, omitting bikeId', async () => {
+      mockGetBikes.mockResolvedValue({
+        ok: true, status: 200, data: { bikes: [testBike(1, 'AAAA')], lastUsedBikeId: 1 },
+      })
+      mockRecordRide.mockResolvedValue({ rideId: 9, riderId: 1, savedAtUtc: '', eventStatus: 'Queued' })
+      renderPage()
+
+      const select = (await screen.findByLabelText('Bike')) as HTMLSelectElement
+      await waitFor(() => expect(select.value).toBe('1'))
+      fireEvent.change(select, { target: { value: '' } })
+      fireEvent.change(screen.getByLabelText(/miles/i), { target: { value: '10' } })
+      fireEvent.click(screen.getByRole('button', { name: /record ride/i }))
+
+      await waitFor(() =>
+        expect(mockRecordRide).toHaveBeenCalledWith(expect.not.objectContaining({ bikeId: expect.anything() }))
+      )
+    })
+
+    it('preselects the preset bike over the last used bike', async () => {
+      mockGetBikes.mockResolvedValue({
+        ok: true, status: 200,
+        data: { bikes: [testBike(1, 'AAAA'), testBike(2, 'BBBB')], lastUsedBikeId: 1 },
+      })
+      mockGetRidePresets.mockResolvedValue({ presets: [preset(2)], generatedAtUtc: new Date().toISOString() })
+      renderPage()
+
+      const select = (await screen.findByLabelText('Bike')) as HTMLSelectElement
+      await waitFor(() => expect(select.value).toBe('1'))
+      fireEvent.change(await screen.findByLabelText(/ride preset/i), { target: { value: '11' } })
+
+      await waitFor(() => expect(select.value).toBe('2'))
+    })
+
+    it('does not offer retired bikes', async () => {
+      mockGetBikes.mockResolvedValue({
+        ok: true, status: 200, data: { bikes: [testBike(1, 'AAAA'), testBike(3, 'OLDY', true)] },
+      })
+      renderPage()
+
+      await screen.findByLabelText('Bike')
+      expect(screen.queryByRole('option', { name: /OLDY/ })).not.toBeInTheDocument()
     })
   })
 })

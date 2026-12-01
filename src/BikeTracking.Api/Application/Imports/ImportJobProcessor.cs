@@ -258,7 +258,8 @@ public sealed class ImportJobProcessor(IServiceScopeFactory serviceScopeFactory)
             WeatherUserOverridden: csvTemperature.HasValue,
             Difficulty: row.Difficulty,
             PrimaryTravelDirection: row.PrimaryTravelDirection,
-            ImportSource: row.ImportSource
+            ImportSource: row.ImportSource,
+            BikeId: row.BikeId
         );
     }
 

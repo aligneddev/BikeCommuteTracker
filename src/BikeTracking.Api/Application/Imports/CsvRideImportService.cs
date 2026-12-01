@@ -24,7 +24,11 @@ public sealed class CsvRideImportService(
         var csvText = ImportText.Decode(csvBytes);
         var parsedDocument = CsvParser.Parse(csvText);
 
-        var (previewRows, importRows, validRows) = BuildRowData(parsedDocument);
+        var activeBikes = await importJobRepository.GetActiveBikeIdsByCodeAsync(
+            riderId,
+            cancellationToken
+        );
+        var (previewRows, importRows, validRows) = BuildRowData(parsedDocument, activeBikes);
 
         var duplicateCandidates = BuildDuplicateCandidates(importRows);
 
@@ -108,7 +112,10 @@ public sealed class CsvRideImportService(
         List<ImportPreviewRow> PreviewRows,
         List<ImportRowEntity> ImportRows,
         int ValidRows
-    ) BuildRowData(ParsedCsvDocument parsedDocument)
+    ) BuildRowData(
+        ParsedCsvDocument parsedDocument,
+        IReadOnlyDictionary<string, long> activeBikes
+    )
     {
         var previewRows = new List<ImportPreviewRow>();
         var importRows = new List<ImportRowEntity>();
@@ -116,7 +123,7 @@ public sealed class CsvRideImportService(
 
         foreach (var parsedRow in parsedDocument.Rows)
         {
-            var errors = CsvValidationRules.ValidateRow(parsedRow);
+            var errors = CsvValidationRules.ValidateRow(parsedRow, activeBikes);
             var isValid = errors.Count == 0;
             if (isValid)
             {
@@ -139,7 +146,8 @@ public sealed class CsvRideImportService(
                     Notes: parsedRow.Notes,
                     IsValid: isValid,
                     Errors: errors,
-                    DuplicateMatches: []
+                    DuplicateMatches: [],
+                    BikeCode: parsedRow.Bike
                 )
             );
 
@@ -151,7 +159,10 @@ public sealed class CsvRideImportService(
                     parsedRideMinutes,
                     parsedTemp,
                     isValid,
-                    errors
+                    errors,
+                    parsedRow.Bike is { } code && activeBikes.TryGetValue(code, out var id)
+                        ? id
+                        : null
                 )
             );
         }
@@ -166,7 +177,8 @@ public sealed class CsvRideImportService(
         int? parsedRideMinutes,
         decimal? parsedTemp,
         bool isValid,
-        IReadOnlyList<ImportValidationError> errors
+        IReadOnlyList<ImportValidationError> errors,
+        long? bikeId
     )
     {
         int? parsedDifficulty = null;
@@ -203,6 +215,8 @@ public sealed class CsvRideImportService(
             Notes = parsedRow.Notes,
             Difficulty = isValid ? parsedDifficulty : null,
             PrimaryTravelDirection = isValid ? parsedDirection : null,
+            BikeId = isValid ? bikeId : null,
+            BikeCodeRaw = parsedRow.Bike,
             ValidationStatus = isValid ? "valid" : "invalid",
             ValidationErrorsJson = isValid ? null : JsonSerializer.Serialize(errors),
             DuplicateStatus = "none",

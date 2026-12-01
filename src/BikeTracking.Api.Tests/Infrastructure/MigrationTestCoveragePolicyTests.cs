@@ -56,6 +56,8 @@ public sealed class MigrationTestCoveragePolicyTests
                 "Added test: monthly summary import coverage validates ImportSource, ImportType, and MonthlySummaryAuditLogs schema after migration.",
             ["20260827203956_AddGasGradeAndCacheRefreshPolicy"] =
                 "Updated test: gas lookup, rides endpoint, and user settings service coverage validates grade-aware cache key/index, GasGrade defaults/validation, and stale-refresh behavior.",
+            ["20261201172548_AddBikes"] =
+                "Added test: BikeService/BikesEndpoints tests validate the Bikes table (unique code per rider, code format check, restrict-delete references) and nullable BikeId on rides, presets and import rows.",
         };
 
     [Fact]

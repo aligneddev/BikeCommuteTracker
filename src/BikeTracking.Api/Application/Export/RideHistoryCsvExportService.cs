@@ -34,6 +34,7 @@ public sealed class RideHistoryCsvExportService(BikeTrackingDbContext db)
         "PrimaryTravelDirection",
         "WindResistanceRating",
         "ImportSource",
+        "Bike",
         "SnapshotAverageCarMpg",
         "SnapshotMileageRateCents",
         "SnapshotYearlyGoalMiles",
@@ -54,6 +55,9 @@ public sealed class RideHistoryCsvExportService(BikeTrackingDbContext db)
             .Rides.Where(r => r.RiderId == riderId)
             .OrderByDescending(r => r.RideDateTimeLocal)
             .ToListAsync(cancellationToken);
+        var bikeCodes = await db
+            .Bikes.Where(b => b.RiderId == riderId)
+            .ToDictionaryAsync(b => b.BikeId, b => b.BikeCode, cancellationToken);
 
         var ms = new MemoryStream();
 
@@ -63,7 +67,7 @@ public sealed class RideHistoryCsvExportService(BikeTrackingDbContext db)
             {
                 // Empty dataset: write a single header-only CSV for the current year.
                 var currentYear = DateTime.UtcNow.Year;
-                WriteYearCsv(archive, currentYear, []);
+                WriteYearCsv(archive, currentYear, [], bikeCodes);
             }
             else
             {
@@ -71,7 +75,7 @@ public sealed class RideHistoryCsvExportService(BikeTrackingDbContext db)
 
                 foreach (var group in byYear.OrderByDescending(g => g.Key))
                 {
-                    WriteYearCsv(archive, group.Key, [.. group]);
+                    WriteYearCsv(archive, group.Key, [.. group], bikeCodes);
                 }
             }
         }
@@ -83,7 +87,8 @@ public sealed class RideHistoryCsvExportService(BikeTrackingDbContext db)
     private static void WriteYearCsv(
         ZipArchive archive,
         int year,
-        IReadOnlyList<Infrastructure.Persistence.Entities.RideEntity> rides
+        IReadOnlyList<Infrastructure.Persistence.Entities.RideEntity> rides,
+        IReadOnlyDictionary<long, string> bikeCodes
     )
     {
         var entry = archive.CreateEntry($"{year}.csv");
@@ -111,6 +116,7 @@ public sealed class RideHistoryCsvExportService(BikeTrackingDbContext db)
                 ride.PrimaryTravelDirection,
                 ride.WindResistanceRating?.ToString(),
                 ride.ImportSource,
+                ride.BikeId is { } bikeId ? bikeCodes.GetValueOrDefault(bikeId) : null,
                 ride.SnapshotAverageCarMpg?.ToString("G29"),
                 ride.SnapshotMileageRateCents?.ToString("G29"),
                 ride.SnapshotYearlyGoalMiles?.ToString("G29"),

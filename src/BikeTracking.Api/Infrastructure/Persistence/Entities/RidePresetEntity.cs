@@ -18,6 +18,8 @@ public sealed class RidePresetEntity
 
     public decimal Miles { get; set; }
 
+    public long? BikeId { get; set; }
+
     public DateTime? LastUsedAtUtc { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }

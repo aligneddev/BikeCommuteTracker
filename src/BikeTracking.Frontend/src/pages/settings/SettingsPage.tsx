@@ -17,6 +17,8 @@ import {
   type UpsertRidePresetRequest,
 } from '../../services/ridesService'
 import { PERIOD_TAG_DEFAULT_DIRECTIONS } from '../../services/ridesService'
+import { BikeSelect } from '../../components/bike-select/BikeSelect'
+import { useBikes } from '../../components/bike-select/useBikes'
 import { getPwaSnapshot, promptPwaInstall, subscribePwaSnapshot } from '../../services/pwa/bootstrap'
 import { fetchExpensesCsv, fetchRideHistoryZip } from '../../services/export-api'
 import './SettingsPage.css'
@@ -116,6 +118,8 @@ export function SettingsPage() {
   const [presetExactStartTimeLocal, setPresetExactStartTimeLocal] = useState<string>('07:45')
   const [presetDurationMinutes, setPresetDurationMinutes] = useState<number | ''>('')
   const [presetMiles, setPresetMiles] = useState<number | ''>('')
+  const { bikes } = useBikes()
+  const [presetBikeId, setPresetBikeId] = useState<number | null>(null)
 
   useEffect(() => {
     return subscribePwaSnapshot((next) => {
@@ -209,6 +213,7 @@ export function SettingsPage() {
     setPresetExactStartTimeLocal('07:45')
     setPresetDurationMinutes('')
     setPresetMiles('')
+    setPresetBikeId(null)
   }
 
   function onPeriodTagChange(tag: RidePresetPeriodTag): void {
@@ -243,6 +248,7 @@ export function SettingsPage() {
       exactStartTimeLocal: presetExactStartTimeLocal,
       durationMinutes: presetDurationMinutes,
       miles: presetMiles,
+      bikeId: presetBikeId,
     }
 
     try {
@@ -272,6 +278,7 @@ export function SettingsPage() {
     setPresetExactStartTimeLocal(preset.exactStartTimeLocal)
     setPresetDurationMinutes(preset.durationMinutes)
     setPresetMiles(preset.miles)
+    setPresetBikeId(preset.bikeId ?? null)
   }
 
   async function onDeletePreset(presetId: number): Promise<void> {
@@ -403,6 +410,11 @@ export function SettingsPage() {
         <p className="settings-import-link-wrapper">
           <Link className="settings-import-link" to="/rides/import">
             Import Rides from CSV
+          </Link>
+        </p>
+        <p className="settings-import-link-wrapper">
+          <Link className="settings-import-link" to="/bikes">
+            Manage bikes
           </Link>
         </p>
 
@@ -743,6 +755,17 @@ export function SettingsPage() {
                   }
                 />
               </div>
+
+              {bikes.length > 0 ? (
+                <div className="settings-field">
+                  <BikeSelect
+                    id="presetBikeId"
+                    bikes={bikes}
+                    value={presetBikeId}
+                    onChange={setPresetBikeId}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div className="settings-actions">
@@ -766,7 +789,8 @@ export function SettingsPage() {
               <li key={preset.presetId} className="settings-presets-item">
                 <span>
                   {preset.name} ({preset.primaryDirection}, {preset.periodTag}, {preset.exactStartTimeLocal},{' '}
-                  {preset.durationMinutes} min, {preset.miles} mi)
+                  {preset.durationMinutes} min, {preset.miles} mi
+                  {preset.bikeId ? `, ${bikes.find((b) => b.bikeId === preset.bikeId)?.bikeCode ?? 'bike'}` : ''})
                 </span>
                 <div className="settings-inline-actions">
                   <button

@@ -1,0 +1,56 @@
+.bike-pie-chart {
+  padding: 1.25rem;
+  border: 1px solid var(--bike-border);
+  border-radius: 1.5rem;
+  background: var(--bike-surface);
+  box-shadow: 0 18px 40px rgb(18 32 51 / 9%);
+}
+
+.bike-pie-chart h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.bike-pie-chart-body {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.bike-pie-chart-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.bike-pie-chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bike-pie-chart-swatch {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.bike-pie-chart-label {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.bike-pie-chart-miles {
+  margin-left: auto;
+  color: var(--bike-muted);
+}
+
+@media (width <= 40rem) {
+  .bike-pie-chart-body {
+    grid-template-columns: 1fr;
+  }
+}

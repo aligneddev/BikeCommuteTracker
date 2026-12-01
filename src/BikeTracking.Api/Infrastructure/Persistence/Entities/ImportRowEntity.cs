@@ -14,6 +14,8 @@ public sealed class ImportRowEntity
     public int? Difficulty { get; set; }
     public string? PrimaryTravelDirection { get; set; }
     public string? ImportSource { get; set; }
+    public long? BikeId { get; set; }
+    public string? BikeCodeRaw { get; set; }
     public required string ValidationStatus { get; set; }
     public string? ValidationErrorsJson { get; set; }
     public required string DuplicateStatus { get; set; }

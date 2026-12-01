@@ -4,6 +4,7 @@ import {
   getYearStatsDashboard,
   type YearStatsDashboardResponse,
 } from '../../services/dashboard-api'
+import { BikePieChart } from '../../components/bike-pie-chart/BikePieChart'
 import { YearSelector } from '../../components/dashboard/year-selector'
 import { DashboardChartSection } from '../../components/dashboard/dashboard-chart-section'
 import { DifficultyAnalyticsSection } from '../advanced-dashboard/DifficultyAnalyticsSection'
@@ -199,6 +200,8 @@ export function YearStatsDashboardPage() {
             savingsByMonth={data.savingsByMonth}
             seriesLabel={`Calendar year ${data.year}`}
           />
+
+          <BikePieChart title={`Miles by bike in ${data.year}`} items={data.milesByBike ?? []} />
 
           <DifficultyAnalyticsSection section={adaptDifficultySection(data)} />
         </>

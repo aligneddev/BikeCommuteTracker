@@ -9,6 +9,8 @@ import { MilesShellPage } from './pages/miles/miles-shell-page'
 import { RecordRidePage } from './pages/RecordRidePage'
 import { HistoryPage } from './pages/HistoryPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
+import { BikesPage } from './pages/bikes/BikesPage'
+import { BikePage } from './pages/bikes/BikePage'
 import { ImportRidesPage } from './pages/import-rides/ImportRidesPage'
 import { MonthlyImportPage } from './pages/monthly-import/MonthlyImportPage'
 import { ExpenseEntryPage } from './pages/expenses/ExpenseEntryPage'
@@ -81,6 +83,8 @@ function App() {
               <Route path="/expenses/entry" element={<ExpenseEntryPage />} />
               <Route path="/expenses/import" element={<ExpenseImportPage />} />
               <Route path="/expenses/history" element={<ExpenseHistoryPage />} />
+              <Route path="/bikes" element={<BikesPage />} />
+              <Route path="/bikes/:bikeId" element={<BikePage />} />
               <Route path="/settings" element={<SettingsPage />} />
             </Route>
           </Routes>

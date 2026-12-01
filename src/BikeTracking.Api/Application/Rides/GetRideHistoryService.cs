@@ -52,6 +52,11 @@ public sealed class GetRideHistoryService(
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
+        var bikeCodes = await dbContext
+            .Bikes.AsNoTracking()
+            .Where(b => b.RiderId == riderId)
+            .ToDictionaryAsync(b => b.BikeId, b => b.BikeCode, cancellationToken);
+
         // Calculate period boundaries in local dates (assuming rides are stored in rider's local time)
         var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
         var firstOfMonth = new DateOnly(today.Year, today.Month, 1);
@@ -131,7 +136,9 @@ public sealed class GetRideHistoryService(
                 Difficulty: r.Difficulty,
                 PrimaryTravelDirection: r.PrimaryTravelDirection,
                 WindResistanceRating: r.WindResistanceRating,
-                ImportSource: r.ImportSource
+                ImportSource: r.ImportSource,
+                BikeId: r.BikeId,
+                BikeCode: r.BikeId is { } bikeId ? bikeCodes.GetValueOrDefault(bikeId) : null
             ))
             .ToList();
 

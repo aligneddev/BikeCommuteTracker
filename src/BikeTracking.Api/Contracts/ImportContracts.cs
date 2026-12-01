@@ -25,7 +25,8 @@ public sealed record ImportPreviewRow(
     string? Notes,
     bool IsValid,
     IReadOnlyList<ImportValidationError> Errors,
-    IReadOnlyList<ImportDuplicateMatch> DuplicateMatches
+    IReadOnlyList<ImportDuplicateMatch> DuplicateMatches,
+    string? BikeCode = null
 );
 
 public sealed record ImportPreviewResponse(
