@@ -13,7 +13,7 @@
 ### Session 2026-12-01
 
 - Q: Can a bike be permanently deleted? → A: Retire only (reversible, hidden from selectors, kept in stats); permanent delete only for bikes with no rides.
-- Q: What time range does the advanced stats miles-per-bike pie use? → A: Follows the advanced stats page's existing date/year filter. Additionally, the main dashboard shows an all-time miles-per-bike chart (including starting miles).
+- Q: Where do the miles-per-bike charts go? → A: A pie on the year stats dashboard that follows its year selector (ride miles for that year), and an all-time pie on the advanced stats page (starting + ride miles). No bike metrics on the main dashboard.
 - Q: What characters are allowed in a bike ID? → A: Exactly 4 letters (A–Z) only, stored uppercase.
 - Q: Which bike is preselected when recording a ride? → A: The preset's bike if set, otherwise the last-used active bike; editing a ride keeps its saved bike even if retired.
 - Q: How are large bike pictures handled? → A: JPEG/PNG/WebP accepted (up to 10 MB uploaded) and automatically shrunk so the stored picture is at most 5 MB.
@@ -101,9 +101,9 @@ Ride presets can include a bike, and ride CSV import can specify the bike per ro
 
 ---
 
-### User Story 6 - Miles per bike on advanced stats and dashboard (Priority: P3)
+### User Story 6 - Miles per bike on year stats and advanced stats (Priority: P3)
 
-The advanced stats page shows a pie chart of miles per bike for the page's selected date range, and the main dashboard shows an all-time miles-per-bike graph. Each slice is labeled by the bike's 4-letter ID, which links to that bike's page.
+The year stats dashboard shows a pie chart of miles per bike for the selected year, and the advanced stats page shows an all-time miles-per-bike pie chart. Each slice is labeled by the bike's 4-letter ID, which links to that bike's page.
 
 **Why this priority**: Insight on top of the data collected.
 
@@ -111,10 +111,12 @@ The advanced stats page shows a pie chart of miles per bike for the page's selec
 
 **Acceptance Scenarios**:
 
-1. **Given** rides on multiple bikes, **When** viewing advanced stats, **Then** a pie chart shows each bike's share of miles.
+1. **Given** rides on multiple bikes, **When** viewing year stats, **Then** a pie chart shows each bike's share of that year's ride miles.
 2. **Given** rides without a bike, **When** viewing, **Then** they appear as an "Unassigned" slice without a link.
-3. **Given** the advanced stats date filter changes, **When** applied, **Then** the pie recalculates for that range.
-4. **Given** bikes with starting miles, **When** viewing the main dashboard, **Then** an all-time miles-per-bike graph shows each bike's total miles (starting plus tracked), unaffected by date filters.
+3. **Given** the rider changes the selected year, **When** applied, **Then** the pie recalculates for that year.
+4. **Given** bikes with starting miles, **When** viewing advanced stats, **Then** an all-time pie shows each bike's total miles (starting plus tracked), with no date filter.
+5. **Given** a slice labeled by a bike's 4-letter ID, **When** clicked, **Then** that bike's page opens.
+6. **Given** the main dashboard, **When** viewed, **Then** it shows no bike metrics.
 
 ---
 
@@ -140,9 +142,9 @@ The advanced stats page shows a pie chart of miles per bike for the page's selec
 - **FR-007**: Ride CSV import MUST accept an optional bike ID per row, validating it against the rider's bikes.
 - **FR-008**: When a rider adds their first bike and has existing rides, the system MUST offer to assign all past rides to it.
 - **FR-009**: A bike page MUST display picture (or placeholder), name, ID, serial, and total miles in a style consistent with the dashboard, usable on phone and desktop.
-- **FR-010**: Advanced stats MUST include a miles-per-bike pie chart honoring the page's existing date filter (ride miles only), labeled by 4-letter ID linking to the bike's page, with an unlinked "Unassigned" slice for rides without a bike. The main dashboard MUST also show an all-time miles-per-bike graph using each bike's total miles.
+- **FR-010**: The year stats dashboard MUST include a miles-per-bike pie chart for the selected year (ride miles only), and the advanced stats page MUST include an all-time miles-per-bike pie chart (starting plus ride miles). Slices are labeled by 4-letter ID linking to the bike's page, with an unlinked "Unassigned" slice for rides without a bike. The main dashboard MUST NOT show bike metrics.
 - **FR-011**: Riders MUST only see and modify their own bikes.
-- **FR-012**: Bike changes MUST be recorded with the same audit trail used for other rider data.
+- **FR-012**: Bike records MUST carry created/updated timestamps (defaulting to the migration run date when no value is supplied) and a version, like rides and presets (the app has no generic audit log); migration-time defaults apply to any row lacking a value.
 
 ### Key Entities
 
