@@ -78,6 +78,46 @@ describe('YearStatsDashboardPage', () => {
     vi.clearAllMocks()
   })
 
+  it('renders the selected-year bike pie and refetches it when the year changes', async () => {
+    mockGetAvailableYears.mockResolvedValue(buildAvailableYears([2025, 2024]))
+    mockGetYearStatsDashboard.mockImplementation(async (year: number) =>
+      buildYearStatsResponse({
+        year,
+        milesByBike: [{ bikeId: 1, bikeCode: 'COMM', name: 'Commuter', miles: year === 2025 ? 40 : 90 }],
+      })
+    )
+
+    const { YearStatsDashboardPage } = await import('./year-stats-dashboard-page')
+    render(
+      <BrowserRouter>
+        <YearStatsDashboardPage />
+      </BrowserRouter>
+    )
+
+    expect(await screen.findByText('Miles by bike in 2025')).toBeInTheDocument()
+    expect(screen.getByText('40 mi (100%)')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'COMM' })).toHaveAttribute('href', '/bikes/1')
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '2024' } })
+
+    expect(await screen.findByText('Miles by bike in 2024')).toBeInTheDocument()
+    expect(screen.getByText('90 mi (100%)')).toBeInTheDocument()
+  })
+
+  it('shows the bike pie empty state when the rider has no bikes', async () => {
+    mockGetAvailableYears.mockResolvedValue(buildAvailableYears([2025]))
+    mockGetYearStatsDashboard.mockResolvedValue(buildYearStatsResponse({ milesByBike: [] }))
+
+    const { YearStatsDashboardPage } = await import('./year-stats-dashboard-page')
+    render(
+      <BrowserRouter>
+        <YearStatsDashboardPage />
+      </BrowserRouter>
+    )
+
+    expect(await screen.findByText(/no bike miles yet/i)).toBeInTheDocument()
+  })
+
   it('fetches available years then year-stats for the default year on mount', async () => {
     mockGetAvailableYears.mockResolvedValue(buildAvailableYears([2025, 2024]))
     mockGetYearStatsDashboard.mockResolvedValue(buildYearStatsResponse())

@@ -473,6 +473,7 @@ export function ImportRidesPage() {
                 {preview.rows.map((row) => (
                   <li key={row.rowNumber}>
                     Row {row.rowNumber}: {row.isValid ? 'Valid' : 'Invalid'}
+                    {row.bikeCode ? <span className="import-rides-bike"> (Bike {row.bikeCode})</span> : null}
                     {row.errors.length > 0 ? (
                       <ul>
                         {row.errors.map((error) => (

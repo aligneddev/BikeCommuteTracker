@@ -4,6 +4,7 @@ import {
   getAdvancedDashboard,
   type AdvancedDashboardResponse,
 } from '../../services/advanced-dashboard-api'
+import { BikePieChart } from '../../components/bike-pie-chart/BikePieChart'
 import { SavingsWindowsTable } from './SavingsWindowsTable'
 import { AdvancedSuggestionsPanel } from './AdvancedSuggestionsPanel'
 import { DifficultyAnalyticsSection } from './DifficultyAnalyticsSection'
@@ -116,6 +117,8 @@ export function AdvancedDashboardPage() {
           </section>
 
           <AdvancedSuggestionsPanel suggestions={data.suggestions} />
+
+          <BikePieChart title="Miles by bike (all time)" items={data.milesByBike ?? []} />
 
           {data.difficultySection ? (
             <DifficultyAnalyticsSection section={data.difficultySection} />

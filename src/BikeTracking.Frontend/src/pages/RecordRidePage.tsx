@@ -11,6 +11,9 @@ import {
 import { suggestDifficulty } from '../utils/windResistance'
 import { getPwaSnapshot, subscribePwaSnapshot } from '../services/pwa/bootstrap'
 import { getConnectivityStatus, readOnlineState } from '../services/pwa/launch-context'
+import { BikeSelect } from '../components/bike-select/BikeSelect'
+import { resolveDefaultBikeId } from '../components/bike-select/resolveDefaultBikeId'
+import { useBikes } from '../components/bike-select/useBikes'
 
 const EIA_GAS_PRICE_SOURCE = 'Source: U.S. Energy Information Administration (EIA)'
 
@@ -31,6 +34,16 @@ export function RecordRidePage() {
   const [gasPriceSource, setGasPriceSource] = useState<string>('')
   const [ridePresets, setRidePresets] = useState<RidePreset[]>([])
   const [selectedPresetId, setSelectedPresetId] = useState<number | null>(null)
+  const { bikes, lastUsedBikeId: loadedLastUsedBikeId, loaded: bikesLoaded } = useBikes()
+  const [recordedBikeId, setRecordedBikeId] = useState<number | null>(null)
+  // undefined = follow the default; a number or null (No bike) is the rider's explicit choice.
+  const [chosenBikeId, setChosenBikeId] = useState<number | null | undefined>(undefined)
+  // Default bike: the selected preset's bike, else the last used bike, else none.
+  const selectedPreset = ridePresets.find((p) => p.presetId === selectedPresetId)
+  const defaultBikeId = bikesLoaded
+    ? resolveDefaultBikeId(bikes, selectedPreset?.bikeId, recordedBikeId ?? loadedLastUsedBikeId)
+    : null
+  const bikeId = chosenBikeId === undefined ? defaultBikeId : chosenBikeId
 
   const [primaryTravelDirection, setPrimaryTravelDirection] = useState<CompassDirection | ''>('')
   const [difficulty, setDifficulty] = useState<string>('')
@@ -143,6 +156,7 @@ export function RecordRidePage() {
   useEffect(() => {
     rideDateTimeLocalRef.current = rideDateTimeLocal
   }, [rideDateTimeLocal])
+
 
   useEffect(() => {
     if (!rideDateTimeLocal) {
@@ -298,9 +312,12 @@ export function RecordRidePage() {
         difficulty: difficulty ? parseInt(difficulty) : undefined,
         primaryTravelDirection: primaryTravelDirection || undefined,
         selectedPresetId: selectedPresetId ?? undefined,
+        bikeId: bikeId ?? undefined,
       }
 
       const response = await recordRide(request)
+      if (bikeId !== null) setRecordedBikeId(bikeId)
+      setChosenBikeId(undefined)
       setSuccessMessage(`Ride recorded successfully (ID: ${response.rideId})`)
       await loadRidePresets()
       setSelectedPresetId(null)
@@ -376,7 +393,10 @@ export function RecordRidePage() {
             <select
               id="ridePreset"
               value={selectedPresetId ?? ''}
-              onChange={(e) => setSelectedPresetId(e.target.value ? parseInt(e.target.value) : null)}
+              onChange={(e) => {
+                setSelectedPresetId(e.target.value ? parseInt(e.target.value) : null)
+                setChosenBikeId(undefined) // a new preset brings its own bike
+              }}
             >
               <option value="">-- Select a preset --</option>
               {ridePresets.map((preset) => (
@@ -400,6 +420,12 @@ export function RecordRidePage() {
       )}
 
       <form onSubmit={handleSubmit}>
+        {bikes.length > 0 && (
+          <div className="form-group">
+            <BikeSelect id="bikeId" bikes={bikes} value={bikeId} onChange={setChosenBikeId} />
+          </div>
+        )}
+
         <div className="form-group">
           <label htmlFor="rideDateTimeLocal">Date & Time</label>
           <input

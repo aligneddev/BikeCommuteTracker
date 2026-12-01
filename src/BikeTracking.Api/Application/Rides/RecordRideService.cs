@@ -146,6 +146,22 @@ public sealed class RecordRideService(
             }
         }
 
+        if (request.BikeId.HasValue)
+        {
+            var bikeUsable = await dbContext.Bikes.AnyAsync(
+                b => b.BikeId == request.BikeId.Value && b.RiderId == riderId && !b.IsRetired,
+                cancellationToken
+            );
+
+            if (!bikeUsable)
+            {
+                throw new ArgumentException(
+                    "Selected bike does not exist, is retired, or does not belong to this rider.",
+                    nameof(request)
+                );
+            }
+        }
+
         var rideEntity = new RideEntity
         {
             RiderId = riderId,
@@ -168,6 +184,7 @@ public sealed class RecordRideService(
             Difficulty = request.Difficulty,
             PrimaryTravelDirection = canonicalDirection,
             ImportSource = request.ImportSource,
+            BikeId = request.BikeId,
             WindResistanceRating = computedWindResistanceRating,
             CreatedAtUtc = DateTime.UtcNow,
         };

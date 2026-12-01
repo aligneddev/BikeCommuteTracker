@@ -47,6 +47,12 @@ public interface IImportJobRepository
         CancellationToken cancellationToken
     );
 
+    /// <summary>Active (not retired) bikes of the rider keyed by code, case-insensitive.</summary>
+    Task<IReadOnlyDictionary<string, long>> GetActiveBikeIdsByCodeAsync(
+        long riderId,
+        CancellationToken cancellationToken
+    );
+
     Task ReloadJobAsync(ImportJobEntity job, CancellationToken cancellationToken);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);

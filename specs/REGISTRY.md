@@ -1,6 +1,6 @@
 # Specs Registry
 
-Last updated: 2026-05-29
+Last updated: 2026-12-01
 
 This file is the canonical index for feature spec folders in this repository.
 
@@ -44,6 +44,7 @@ This file is the canonical index for feature spec folders in this repository.
 | 021 | `021-reserved-slot` | Reserved | Intentionally unassigned |
 | 022 | `022-pwa-local-install` | Active | Local install/PWA |
 | 029 | `029-co2-savings-dashboard` | Active | CO2 saved on advanced dashboard |
+| 032 | `032-multi-bike-tracking` | Active | Multiple bikes, per-bike miles and pie charts |
 
 ## Maintenance Rules
 

@@ -36,6 +36,7 @@ export interface RecordRideRequest {
   difficulty?: number;
   primaryTravelDirection?: CompassDirection;
   selectedPresetId?: number;
+  bikeId?: number | null;
 }
 
 export interface RecordRideSuccessResponse {
@@ -84,6 +85,7 @@ export interface RidePreset {
   miles: number;
   lastUsedAtUtc: string | null;
   updatedAtUtc: string;
+  bikeId?: number | null;
 }
 
 export interface RidePresetsResponse {
@@ -98,6 +100,7 @@ export interface UpsertRidePresetRequest {
   exactStartTimeLocal: string;
   durationMinutes: number;
   miles: number;
+  bikeId?: number | null;
 }
 
 export interface DeleteRidePresetResponse {
@@ -121,6 +124,8 @@ export interface EditRideRequest {
   weatherUserOverridden?: boolean;
   difficulty?: number;
   primaryTravelDirection?: CompassDirection;
+  /** Always sent on edit: null clears the ride's bike. */
+  bikeId?: number | null;
   expectedVersion: number;
 }
 
@@ -192,6 +197,8 @@ export interface RideHistoryRow {
   primaryTravelDirection?: CompassDirection;
   windResistanceRating?: number;
   importSource?: string;
+  bikeId?: number | null;
+  bikeCode?: string | null;
 }
 
 /**

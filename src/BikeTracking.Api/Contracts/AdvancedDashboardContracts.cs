@@ -22,7 +22,9 @@ public sealed record AdvancedDashboardResponse(
     /// </summary>
     int TotalRideMinutes,
     /// <summary>Difficulty analytics section. Null when no qualifying ride data exists.</summary>
-    AdvancedDashboardDifficultySection? DifficultySection = null
+    AdvancedDashboardDifficultySection? DifficultySection = null,
+    /// <summary>All-time starting + ride miles per bike; the unassigned entry carries ride miles only.</summary>
+    IReadOnlyList<MilesByBikeItem>? MilesByBike = null
 );
 
 /// <summary>

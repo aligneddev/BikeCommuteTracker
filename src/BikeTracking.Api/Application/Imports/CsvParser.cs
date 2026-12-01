@@ -9,7 +9,8 @@ public sealed record ParsedCsvRow(
     string? Tags,
     string? Notes,
     string? Difficulty = null,
-    string? PrimaryTravelDirection = null
+    string? PrimaryTravelDirection = null,
+    string? Bike = null
 );
 
 public sealed record ParsedCsvDocument(IReadOnlyList<ParsedCsvRow> Rows);
@@ -86,6 +87,7 @@ public static class CsvParser
             var notes = GetValue("NOTES");
             var difficulty = GetValue("DIFFICULTY");
             var primaryTravelDirection = GetDirectionValue("PRIMARYTRAVELDIRECTION");
+            var bike = GetValue("BIKE");
 
             if (
                 date is null
@@ -96,6 +98,7 @@ public static class CsvParser
                 && notes is null
                 && difficulty is null
                 && primaryTravelDirection is null
+                && bike is null
             )
             {
                 continue;
@@ -110,7 +113,8 @@ public static class CsvParser
                     Tags: tags,
                     Notes: notes,
                     Difficulty: difficulty,
-                    PrimaryTravelDirection: primaryTravelDirection
+                    PrimaryTravelDirection: primaryTravelDirection,
+                    Bike: bike
                 )
             );
         }

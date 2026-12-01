@@ -27,7 +27,7 @@ description: "Task list for Multi-Bike Tracking"
 
 ## Phase 1: Setup
 
-- [ ] T001 Run `dotnet test BikeTracking.slnx` and `cd src/BikeTracking.Frontend && npm run test:unit` to confirm a clean baseline (no code changes)
+- [X] T001 Run `dotnet test BikeTracking.slnx` and `cd src/BikeTracking.Frontend && npm run test:unit` to confirm a clean baseline (no code changes)
 
 ---
 
@@ -35,14 +35,14 @@ description: "Task list for Multi-Bike Tracking"
 
 **Purpose**: Schema, entity, contracts, picture-storage port, and route registration.
 
-- [ ] T002 Create `BikeEntity` in `src/BikeTracking.Api/Infrastructure/Persistence/Entities/BikeEntity.cs` per data-model.md (BikeId, RiderId, Name, BikeCode, SerialNumber, PicturePath, StartingMiles, IsRetired, CreatedAtUtc, UpdatedAtUtc, Version)
-- [ ] T003 Add nullable `BikeId` to `RideEntity.cs`, `RidePresetEntity.cs`, and `BikeId` + `BikeCodeRaw` to `ImportRowEntity.cs` in `src/BikeTracking.Api/Infrastructure/Persistence/Entities/`
-- [ ] T004 Register `DbSet<Bike>` and mappings in `src/BikeTracking.Api/Infrastructure/Persistence/BikeTrackingDbContext.cs`: unique index `(RiderId, BikeCode)`, check `^[A-Z]{4}$` on BikeCode, check `StartingMiles >= 0`, `CreatedAtUtc`/`UpdatedAtUtc` default `CURRENT_TIMESTAMP`, FKs from Rides/RidePresets restrict-delete, index `(RiderId, BikeId)` on Rides
-- [ ] T005 Add EF migration `AddBikes` in `src/BikeTracking.Api/Infrastructure/Persistence/Migrations/` (new table + three nullable columns; existing rows keep NULL) and update `BikeTrackingDbContextModelSnapshot.cs`
-- [ ] T006 [P] Create contracts in `src/BikeTracking.Api/Contracts/BikeContracts.cs` per contracts/bikes-api.md (`BikeDto`, `BikesResponse`, `UpsertBikeRequest`, `CreateBikeResponse`, `MilesByBikeItem`) and add `BikeCodes` error constants
-- [ ] T007 [P] Create `IBikePictureStorage` in `src/BikeTracking.Api/Application/Bikes/IBikePictureStorage.cs` (Save/Delete/Get, mirroring `IReceiptStorage`) and `FileSystemBikePictureStorage` in `src/BikeTracking.Api/Infrastructure/Bikes/FileSystemBikePictureStorage.cs`
-- [ ] T008 Create empty `BikesEndpoints.MapBikesEndpoints()` in `src/BikeTracking.Api/Endpoints/BikesEndpoints.cs`, then register it and `IBikePictureStorage`/`IBikeService` DI in `src/BikeTracking.Api/Program.cs`
-- [ ] T009 [P] Create frontend API client skeleton and types in `src/BikeTracking.Frontend/src/services/bikes-api.ts` (list/get/create/update/delete, picture upload/get/delete)
+- [X] T002 Create `BikeEntity` in `src/BikeTracking.Api/Infrastructure/Persistence/Entities/BikeEntity.cs` per data-model.md (BikeId, RiderId, Name, BikeCode, SerialNumber, PicturePath, StartingMiles, IsRetired, CreatedAtUtc, UpdatedAtUtc, Version)
+- [X] T003 Add nullable `BikeId` to `RideEntity.cs`, `RidePresetEntity.cs`, and `BikeId` + `BikeCodeRaw` to `ImportRowEntity.cs` in `src/BikeTracking.Api/Infrastructure/Persistence/Entities/`
+- [X] T004 Register `DbSet<Bike>` and mappings in `src/BikeTracking.Api/Infrastructure/Persistence/BikeTrackingDbContext.cs`: unique index `(RiderId, BikeCode)`, check `^[A-Z]{4}$` on BikeCode, check `StartingMiles >= 0`, `CreatedAtUtc`/`UpdatedAtUtc` default `CURRENT_TIMESTAMP`, FKs from Rides/RidePresets restrict-delete, index `(RiderId, BikeId)` on Rides
+- [X] T005 Add EF migration `AddBikes` in `src/BikeTracking.Api/Infrastructure/Persistence/Migrations/` (new table + three nullable columns; existing rows keep NULL) and update `BikeTrackingDbContextModelSnapshot.cs`
+- [X] T006 [P] Create contracts in `src/BikeTracking.Api/Contracts/BikeContracts.cs` per contracts/bikes-api.md (`BikeDto`, `BikesResponse`, `UpsertBikeRequest`, `CreateBikeResponse`, `MilesByBikeItem`) and add `BikeCodes` error constants
+- [X] T007 [P] Create `IBikePictureStorage` in `src/BikeTracking.Api/Application/Bikes/IBikePictureStorage.cs` (Save/Delete/Get, mirroring `IReceiptStorage`) and `FileSystemBikePictureStorage` in `src/BikeTracking.Api/Infrastructure/Bikes/FileSystemBikePictureStorage.cs`
+- [X] T008 Create empty `BikesEndpoints.MapBikesEndpoints()` in `src/BikeTracking.Api/Endpoints/BikesEndpoints.cs`, then register it and `IBikePictureStorage`/`IBikeService` DI in `src/BikeTracking.Api/Program.cs`
+- [X] T009 [P] Create frontend API client skeleton and types in `src/BikeTracking.Frontend/src/services/bikes-api.ts` (list/get/create/update/delete, picture upload/get/delete)
 
 **Checkpoint**: `dotnet build BikeTracking.slnx` passes; migration applies to a fresh SQLite DB.
 
@@ -56,20 +56,20 @@ description: "Task list for Multi-Bike Tracking"
 
 ### Tests (write first, must fail)
 
-- [ ] T010 [P] [US1] `BikeRules` unit tests (uppercase normalization, `^[A-Z]{4}$`, name required/max 60, serial max 60, starting miles ≥ 0) in `src/BikeTracking.Api.Tests/Bikes/BikeRulesTests.cs`
-- [ ] T011 [P] [US1] `BikeService` tests (create, duplicate code case-insensitive, per-rider isolation, edit, retire/un-retire, delete blocked when referenced → `BIKE_HAS_REFERENCES`, delete allowed when unreferenced, timestamps/version set) in `src/BikeTracking.Api.Tests/Bikes/BikeServiceTests.cs`
-- [ ] T012 [P] [US1] Endpoint tests (auth required, other rider's bike → 404, picture type/size rejection with `UNSUPPORTED_PICTURE`, picture round-trip) in `src/BikeTracking.Api.Tests/Bikes/BikesEndpointsTests.cs`
-- [ ] T013 [P] [US1] Frontend tests for the bikes list/manage page in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.test.tsx` and picture-shrink util in `src/BikeTracking.Frontend/src/utils/shrinkImage.test.ts` (JPEG/PNG/WebP accepted, >10 MB rejected, output ≤ 5 MB)
+- [X] T010 [P] [US1] `BikeRules` unit tests (uppercase normalization, `^[A-Z]{4}$`, name required/max 60, serial max 60, starting miles ≥ 0) in `src/BikeTracking.Api.Tests/Bikes/BikeRulesTests.cs`
+- [X] T011 [P] [US1] `BikeService` tests (create, duplicate code case-insensitive, per-rider isolation, edit, retire/un-retire, delete blocked when referenced → `BIKE_HAS_REFERENCES`, delete allowed when unreferenced, timestamps/version set) in `src/BikeTracking.Api.Tests/Bikes/BikeServiceTests.cs`
+- [X] T012 [P] [US1] Endpoint tests (auth required, other rider's bike → 404, picture type/size rejection with `UNSUPPORTED_PICTURE`, picture round-trip) in `src/BikeTracking.Api.Tests/Bikes/BikesEndpointsTests.cs`
+- [X] T013 [P] [US1] Frontend tests for the bikes list/manage page in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.test.tsx` and picture-shrink util in `src/BikeTracking.Frontend/src/utils/shrinkImage.test.ts` (JPEG/PNG/WebP accepted, >10 MB rejected, output ≤ 5 MB)
 
 ### Implementation
 
-- [ ] T014 [US1] Implement `BikeRules` in `src/BikeTracking.Api/Application/Bikes/BikeRules.cs`
-- [ ] T015 [US1] Implement `IBikeService`/`BikeService` (CRUD, retire, delete guard, Result-style outcomes, computed `rideMiles`/`totalMiles`/`rideCount`, `lastUsedBikeId`) in `src/BikeTracking.Api/Application/Bikes/BikeService.cs`
-- [ ] T016 [US1] Implement endpoints GET list, GET one, POST, PUT, DELETE, and picture PUT/GET/DELETE (JPEG/PNG/WebP, ≤ 5 MB) in `src/BikeTracking.Api/Endpoints/BikesEndpoints.cs`
-- [ ] T017 [P] [US1] Implement `shrinkImage` util (canvas downscale/re-encode to ≤ 5 MB, reject > 10 MB or wrong type) in `src/BikeTracking.Frontend/src/utils/shrinkImage.ts`
-- [ ] T018 [US1] Build `BikesPage` (list, add/edit form, retire toggle, delete, picture upload with placeholder) in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.tsx` + `BikesPage.css`
-- [ ] T019 [US1] Add route `/bikes` in `src/BikeTracking.Frontend/src/App.tsx` and a "Manage bikes" link in `src/BikeTracking.Frontend/src/pages/settings/SettingsPage.tsx`
-- [ ] T020 [US1] E2E: add bike, duplicate rejected, edit, retire, reload persists in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
+- [X] T014 [US1] Implement `BikeRules` in `src/BikeTracking.Api/Application/Bikes/BikeRules.cs`
+- [X] T015 [US1] Implement `IBikeService`/`BikeService` (CRUD, retire, delete guard, Result-style outcomes, computed `rideMiles`/`totalMiles`/`rideCount`, `lastUsedBikeId`) in `src/BikeTracking.Api/Application/Bikes/BikeService.cs`
+- [X] T016 [US1] Implement endpoints GET list, GET one, POST, PUT, DELETE, and picture PUT/GET/DELETE (JPEG/PNG/WebP, ≤ 5 MB) in `src/BikeTracking.Api/Endpoints/BikesEndpoints.cs`
+- [X] T017 [P] [US1] Implement `shrinkImage` util (canvas downscale/re-encode to ≤ 5 MB, reject > 10 MB or wrong type) in `src/BikeTracking.Frontend/src/utils/shrinkImage.ts`
+- [X] T018 [US1] Build `BikesPage` (list, add/edit form, retire toggle, delete, picture upload with placeholder) in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.tsx` + `BikesPage.css`
+- [X] T019 [US1] Add route `/bikes` in `src/BikeTracking.Frontend/src/App.tsx` and a "Manage bikes" link in `src/BikeTracking.Frontend/src/pages/settings/SettingsPage.tsx`
+- [X] T020 [US1] E2E: add bike, duplicate rejected, edit, retire, reload persists in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
 
 **Checkpoint**: US1 works alone.
 
@@ -83,17 +83,17 @@ description: "Task list for Multi-Bike Tracking"
 
 ### Tests (write first, must fail)
 
-- [ ] T021 [P] [US2] Record/edit service tests (valid bike saved, foreign/unknown bike rejected, retired bike rejected on create but kept on edit of a ride already using it, totals after create/edit/delete) in `src/BikeTracking.Api.Tests/Application/RidesApplicationServiceTests.RecordRide.cs`, `RidesApplicationServiceTests.Edit.cs`, and `src/BikeTracking.Api.Tests/Application/Rides/DeleteRideHandlerTests.cs`
-- [ ] T022 [P] [US2] History tests returning `bikeId`/`bikeCode` in `src/BikeTracking.Api.Tests/Application/RidesApplicationServiceTests.History.cs`
-- [ ] T023 [P] [US2] `BikeSelect` component tests (active bikes only, saved retired bike shown on edit, "No bike" option, default precedence preset → `lastUsedBikeId` → none) in `src/BikeTracking.Frontend/src/components/bike-select/BikeSelect.test.tsx`; update `RecordRidePage.test.tsx` and `HistoryPage.test.tsx`
+- [X] T021 [P] [US2] Record/edit service tests (valid bike saved, foreign/unknown bike rejected, retired bike rejected on create but kept on edit of a ride already using it, totals after create/edit/delete) in `src/BikeTracking.Api.Tests/Application/RidesApplicationServiceTests.RecordRide.cs`, `RidesApplicationServiceTests.Edit.cs`, and `src/BikeTracking.Api.Tests/Application/Rides/DeleteRideHandlerTests.cs`
+- [X] T022 [P] [US2] History tests returning `bikeId`/`bikeCode` in `src/BikeTracking.Api.Tests/Application/RidesApplicationServiceTests.History.cs`
+- [X] T023 [P] [US2] `BikeSelect` component tests (active bikes only, saved retired bike shown on edit, "No bike" option, default precedence preset → `lastUsedBikeId` → none) in `src/BikeTracking.Frontend/src/components/bike-select/BikeSelect.test.tsx`; update `RecordRidePage.test.tsx` and `HistoryPage.test.tsx`
 
 ### Implementation
 
-- [ ] T024 [US2] Add `BikeId` to record/edit request contracts and history item in `src/BikeTracking.Api/Contracts/RidesContracts.cs`
-- [ ] T025 [US2] Validate and persist `BikeId` (rider-owned, not retired unless unchanged) in `src/BikeTracking.Api/Application/Rides/RecordRideService.cs` and `EditRideService.cs`; return bike fields in `GetRideHistoryService.cs`
-- [ ] T026 [P] [US2] Build `BikeSelect` in `src/BikeTracking.Frontend/src/components/bike-select/BikeSelect.tsx`
-- [ ] T027 [US2] Wire `BikeSelect` into `src/BikeTracking.Frontend/src/pages/RecordRidePage.tsx` and the edit form in `src/BikeTracking.Frontend/src/pages/HistoryPage.tsx`; show bike code in history rows; update `src/BikeTracking.Frontend/src/services/ridesService.ts` types
-- [ ] T028 [US2] E2E: record ride on a bike, total increases, edit to another bike, delete ride, totals correct in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
+- [X] T024 [US2] Add `BikeId` to record/edit request contracts and history item in `src/BikeTracking.Api/Contracts/RidesContracts.cs`
+- [X] T025 [US2] Validate and persist `BikeId` (rider-owned, not retired unless unchanged) in `src/BikeTracking.Api/Application/Rides/RecordRideService.cs` and `EditRideService.cs`; return bike fields in `GetRideHistoryService.cs`
+- [X] T026 [P] [US2] Build `BikeSelect` in `src/BikeTracking.Frontend/src/components/bike-select/BikeSelect.tsx`
+- [X] T027 [US2] Wire `BikeSelect` into `src/BikeTracking.Frontend/src/pages/RecordRidePage.tsx` and the edit form in `src/BikeTracking.Frontend/src/pages/HistoryPage.tsx`; show bike code in history rows; update `src/BikeTracking.Frontend/src/services/ridesService.ts` types
+- [X] T028 [US2] E2E: record ride on a bike, total increases, edit to another bike, delete ride, totals correct in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
 
 ---
 
@@ -105,13 +105,13 @@ description: "Task list for Multi-Bike Tracking"
 
 ### Tests (write first, must fail)
 
-- [ ] T029 [P] [US3] `BikePage` tests (details, placeholder, total miles, not-found, retired badge) in `src/BikeTracking.Frontend/src/pages/bikes/BikePage.test.tsx`
+- [X] T029 [P] [US3] `BikePage` tests (details, placeholder, total miles, not-found, retired badge) in `src/BikeTracking.Frontend/src/pages/bikes/BikePage.test.tsx`
 
 ### Implementation
 
-- [ ] T030 [US3] Build `BikePage` reusing dashboard card styles (see `src/BikeTracking.Frontend/src/components/dashboard/DashboardSummaryCard.tsx`) in `src/BikeTracking.Frontend/src/pages/bikes/BikePage.tsx` + `BikePage.css`
-- [ ] T031 [US3] Add route `/bikes/:bikeId` in `src/BikeTracking.Frontend/src/App.tsx`; make cards on `BikesPage` link to it
-- [ ] T032 [US3] E2E: open bike page from list, verify details and phone-width layout in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
+- [X] T030 [US3] Build `BikePage` reusing dashboard card styles (see `src/BikeTracking.Frontend/src/components/dashboard/DashboardSummaryCard.tsx`) in `src/BikeTracking.Frontend/src/pages/bikes/BikePage.tsx` + `BikePage.css`
+- [X] T031 [US3] Add route `/bikes/:bikeId` in `src/BikeTracking.Frontend/src/App.tsx`; make cards on `BikesPage` link to it
+- [X] T032 [US3] E2E: open bike page from list, verify details and phone-width layout in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
 
 ---
 
@@ -123,14 +123,14 @@ description: "Task list for Multi-Bike Tracking"
 
 ### Tests (write first, must fail)
 
-- [ ] T033 [P] [US4] Service tests (flag honored only when rider has no other bikes, only null-bike rides updated, single transaction, `assignedRideCount`, decline leaves rides unassigned, second bike ignores flag) in `src/BikeTracking.Api.Tests/Bikes/BikeServiceBackfillTests.cs`
-- [ ] T034 [P] [US4] Frontend test for the confirm prompt (shown only for first bike with existing rides) in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.test.tsx`
+- [X] T033 [P] [US4] Service tests (flag honored only when rider has no other bikes, only null-bike rides updated, single transaction, `assignedRideCount`, decline leaves rides unassigned, second bike ignores flag) in `src/BikeTracking.Api.Tests/Bikes/BikeServiceBackfillTests.cs`
+- [X] T034 [P] [US4] Frontend test for the confirm prompt (shown only for first bike with existing rides) in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.test.tsx`
 
 ### Implementation
 
-- [ ] T035 [US4] Implement `assignPastRides` in `BikeService.CreateAsync` (`src/BikeTracking.Api/Application/Bikes/BikeService.cs`) using one transactional `ExecuteUpdateAsync`
-- [ ] T036 [US4] Add the confirm step to the add-bike flow in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.tsx`
-- [ ] T037 [US4] E2E: seed rides, add first bike, accept, history shows the bike on all rides in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
+- [X] T035 [US4] Implement `assignPastRides` in `BikeService.CreateAsync` (`src/BikeTracking.Api/Application/Bikes/BikeService.cs`) using one transactional `ExecuteUpdateAsync`
+- [X] T036 [US4] Add the confirm step to the add-bike flow in `src/BikeTracking.Frontend/src/pages/bikes/BikesPage.tsx`
+- [X] T037 [US4] E2E: seed rides, add first bike, accept, history shows the bike on all rides in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`
 
 ---
 
@@ -142,17 +142,17 @@ description: "Task list for Multi-Bike Tracking"
 
 ### Tests (write first, must fail)
 
-- [ ] T038 [P] [US5] Preset service tests (create/update/list with `BikeId`, foreign bike rejected) in `src/BikeTracking.Api.Tests/Application/Rides/RidePresetServiceBikeTests.cs`
-- [ ] T039 [P] [US5] CSV tests (BIKE header optional, case-insensitive ID, unknown ID → row error, blank OK, no column unchanged, created ride gets `BikeId`) in `src/BikeTracking.Api.Tests/Application/Imports/CsvParserTests.cs`, `CsvRideImportServiceTests.cs`, and `CsvRideImportServicePreviewTests.cs`
-- [ ] T040 [P] [US5] Frontend tests: preset form bike select (`src/BikeTracking.Frontend/src/pages/settings/SettingsPage.test.tsx`), preset use preselects bike (`RecordRidePage.test.tsx`), import preview shows bike errors (`src/BikeTracking.Frontend/src/pages/import-rides/ImportRidesPage.test.tsx`)
+- [X] T038 [P] [US5] Preset service tests (create/update/list with `BikeId`, foreign bike rejected) in `src/BikeTracking.Api.Tests/Application/Rides/RidePresetServiceBikeTests.cs`
+- [X] T039 [P] [US5] CSV tests (BIKE header optional, case-insensitive ID, unknown ID → row error, blank OK, no column unchanged, created ride gets `BikeId`) in `src/BikeTracking.Api.Tests/Application/Imports/CsvParserTests.cs`, `CsvRideImportServiceTests.cs`, and `CsvRideImportServicePreviewTests.cs`
+- [X] T040 [P] [US5] Frontend tests: preset form bike select (`src/BikeTracking.Frontend/src/pages/settings/SettingsPage.test.tsx`), preset use preselects bike (`RecordRidePage.test.tsx`), import preview shows bike errors (`src/BikeTracking.Frontend/src/pages/import-rides/ImportRidesPage.test.tsx`)
 
 ### Implementation
 
-- [ ] T041 [US5] Add `BikeId` to preset contracts/DTOs in `src/BikeTracking.Api/Contracts/RidesContracts.cs` and persist/validate in `src/BikeTracking.Api/Application/Rides/RidePresetService.cs`
-- [ ] T042 [US5] Parse optional `BIKE` column in `src/BikeTracking.Api/Application/Imports/CsvParser.cs`; validate against rider's bikes in `CsvValidationRules.cs`; persist `BikeId`/`BikeCodeRaw` on rows and copy to rides in `ImportJobProcessor.cs`; add `bikeCode` to import contracts in `src/BikeTracking.Api/Contracts/ImportContracts.cs`
-- [ ] T043 [P] [US5] Update `SampleCsvGenerator.cs` in `src/BikeTracking.Api/Application/Imports/` to include an optional BIKE column and `RidesEndpoints` csv-sample docs if they list columns
-- [ ] T044 [US5] Add `BikeSelect` to the preset form in `SettingsPage.tsx`, apply preset bike in `RecordRidePage.tsx`, show bike column/errors in `ImportRidesPage.tsx`
-- [ ] T045 [US5] E2E: preset with bike preselects; CSV import with BIKE column in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts` and `import-rides.spec.ts`
+- [X] T041 [US5] Add `BikeId` to preset contracts/DTOs in `src/BikeTracking.Api/Contracts/RidesContracts.cs` and persist/validate in `src/BikeTracking.Api/Application/Rides/RidePresetService.cs`
+- [X] T042 [US5] Parse optional `BIKE` column in `src/BikeTracking.Api/Application/Imports/CsvParser.cs`; validate against rider's bikes in `CsvValidationRules.cs`; persist `BikeId`/`BikeCodeRaw` on rows and copy to rides in `ImportJobProcessor.cs`; add `bikeCode` to import contracts in `src/BikeTracking.Api/Contracts/ImportContracts.cs`
+- [X] T043 [P] [US5] Update `SampleCsvGenerator.cs` in `src/BikeTracking.Api/Application/Imports/` to include an optional BIKE column and `RidesEndpoints` csv-sample docs if they list columns
+- [X] T044 [US5] Add `BikeSelect` to the preset form in `SettingsPage.tsx`, apply preset bike in `RecordRidePage.tsx`, show bike column/errors in `ImportRidesPage.tsx`
+- [X] T045 [US5] E2E: preset with bike preselects; CSV import with BIKE column in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts` and `import-rides.spec.ts`
 
 ---
 
@@ -164,26 +164,26 @@ description: "Task list for Multi-Bike Tracking"
 
 ### Tests (write first, must fail)
 
-- [ ] T046 [P] [US6] Year stats service tests (selected-year ride miles per bike, Unassigned entry, other riders excluded) in `src/BikeTracking.Api.Tests/Application/Dashboard/GetYearStatsDashboardServiceTests.cs`
-- [ ] T047 [P] [US6] Advanced service tests (all-time starting + ride miles, retired bikes included, Unassigned carries ride miles only) in `src/BikeTracking.Api.Tests/Application/Dashboard/GetAdvancedDashboardServiceTests.cs`; assert `GetDashboardServiceTests.cs` response has no bike data
-- [ ] T048 [P] [US6] `BikePieChart` component tests (slices, ID label links to `/bikes/:id`, Unassigned unlinked, empty state) in `src/BikeTracking.Frontend/src/components/bike-pie-chart/BikePieChart.test.tsx`; page tests in `year-stats-dashboard-page.test.tsx` and `advanced-dashboard-page.test.tsx`
+- [X] T046 [P] [US6] Year stats service tests (selected-year ride miles per bike, Unassigned entry, other riders excluded) in `src/BikeTracking.Api.Tests/Application/Dashboard/GetYearStatsDashboardServiceTests.cs`
+- [X] T047 [P] [US6] Advanced service tests (all-time starting + ride miles, retired bikes included, Unassigned carries ride miles only) in `src/BikeTracking.Api.Tests/Application/Dashboard/GetAdvancedDashboardServiceTests.cs`; assert `GetDashboardServiceTests.cs` response has no bike data
+- [X] T048 [P] [US6] `BikePieChart` component tests (slices, ID label links to `/bikes/:id`, Unassigned unlinked, empty state) in `src/BikeTracking.Frontend/src/components/bike-pie-chart/BikePieChart.test.tsx`; page tests in `year-stats-dashboard-page.test.tsx` and `advanced-dashboard-page.test.tsx`
 
 ### Implementation
 
-- [ ] T049 [US6] Add `MilesByBike` to `YearStatsDashboardResponse` and `AdvancedDashboardResponse` in `src/BikeTracking.Api/Contracts/DashboardContracts.cs` and `AdvancedDashboardContracts.cs`
-- [ ] T050 [US6] Compute it in `src/BikeTracking.Api/Application/Dashboard/GetYearStatsDashboardService.cs` and `GetAdvancedDashboardService.cs` (one grouped query each, filtered by `RiderId`)
-- [ ] T051 [P] [US6] Build `BikePieChart` with recharts in `src/BikeTracking.Frontend/src/components/bike-pie-chart/BikePieChart.tsx`
-- [ ] T052 [US6] Render it in `src/BikeTracking.Frontend/src/pages/year-stats-dashboard/year-stats-dashboard-page.tsx` and `src/BikeTracking.Frontend/src/pages/advanced-dashboard/advanced-dashboard-page.tsx`; update `dashboard-api.ts` and `advanced-dashboard-api.ts` types
-- [ ] T053 [US6] E2E: pies appear, year change updates year pie, label link opens bike page, main dashboard has no bike chart in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`, `year-stats-dashboard.spec.ts`, `savings-calculation.spec.ts`
+- [X] T049 [US6] Add `MilesByBike` to `YearStatsDashboardResponse` and `AdvancedDashboardResponse` in `src/BikeTracking.Api/Contracts/DashboardContracts.cs` and `AdvancedDashboardContracts.cs`
+- [X] T050 [US6] Compute it in `src/BikeTracking.Api/Application/Dashboard/GetYearStatsDashboardService.cs` and `GetAdvancedDashboardService.cs` (one grouped query each, filtered by `RiderId`)
+- [X] T051 [P] [US6] Build `BikePieChart` with recharts in `src/BikeTracking.Frontend/src/components/bike-pie-chart/BikePieChart.tsx`
+- [X] T052 [US6] Render it in `src/BikeTracking.Frontend/src/pages/year-stats-dashboard/year-stats-dashboard-page.tsx` and `src/BikeTracking.Frontend/src/pages/advanced-dashboard/advanced-dashboard-page.tsx`; update `dashboard-api.ts` and `advanced-dashboard-api.ts` types
+- [X] T053 [US6] E2E: pies appear, year change updates year pie, label link opens bike page, main dashboard has no bike chart in `src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts`, `year-stats-dashboard.spec.ts`, `savings-calculation.spec.ts`
 
 ---
 
 ## Phase 9: Polish
 
-- [ ] T054 [P] Add a "Bikes" nav link in `src/BikeTracking.Frontend/src/components/app-header/app-header.tsx`
-- [ ] T055 [P] Add bike code to ride CSV export in `src/BikeTracking.Api/Application/Export/CsvRowBuilder.cs` with a test in `src/BikeTracking.Api.Tests/Application/Export/CsvRowBuilderTests.cs` (keeps export/import round-trippable)
-- [ ] T056 Run `dotnet test BikeTracking.slnx`, `npm run test:unit`, `npm run test:e2e`, `npm run lint`; walk through quickstart.md scenarios 1–8
-- [ ] T057 Update `specs/REGISTRY.md` with feature 032 and README feature list if it enumerates features
+- [X] T054 [P] Add a "Bikes" nav link in `src/BikeTracking.Frontend/src/components/app-header/app-header.tsx`
+- [X] T055 [P] Add bike code to ride CSV export in `src/BikeTracking.Api/Application/Export/CsvRowBuilder.cs` with a test in `src/BikeTracking.Api.Tests/Application/Export/CsvRowBuilderTests.cs` (keeps export/import round-trippable)
+- [X] T056 Run `dotnet test BikeTracking.slnx`, `npm run test:unit`, `npm run test:e2e`, `npm run lint`; walk through quickstart.md scenarios 1–8
+- [X] T057 Update `specs/REGISTRY.md` with feature 032 and README feature list if it enumerates features
 
 ---
 

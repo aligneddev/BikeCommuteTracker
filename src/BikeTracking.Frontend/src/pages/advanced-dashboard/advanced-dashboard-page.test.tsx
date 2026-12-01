@@ -107,6 +107,28 @@ describe('AdvancedDashboardPage', () => {
     expect(screen.getAllByText(/all time/i).length).toBeGreaterThan(0)
   })
 
+  it('AdvancedDashboardPage_ShowsAllTimeBikePie_WithLinkedLabels', async () => {
+    mockGetAdvancedDashboard.mockResolvedValue(
+      buildResponse({
+        milesByBike: [
+          { bikeId: 4, bikeCode: 'ROAD', name: 'Roadie', miles: 300 },
+          { bikeId: null, bikeCode: 'Unassigned', name: 'Unassigned', miles: 100 },
+        ],
+      })
+    )
+
+    const { AdvancedDashboardPage } = await import('./advanced-dashboard-page')
+    render(
+      <BrowserRouter>
+        <AdvancedDashboardPage />
+      </BrowserRouter>
+    )
+
+    expect(await screen.findByText('Miles by bike (all time)')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'ROAD' })).toHaveAttribute('href', '/bikes/4')
+    expect(screen.getByText('300 mi (75%)')).toBeInTheDocument()
+  })
+
   it('AdvancedDashboardPage_MpgReminderRequired_ShowsReminderCard', async () => {
     mockGetAdvancedDashboard.mockResolvedValue(
       buildResponse({

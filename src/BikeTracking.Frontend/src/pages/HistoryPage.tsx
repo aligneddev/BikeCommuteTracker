@@ -14,6 +14,9 @@ import {
   getRideWeather,
 } from '../services/ridesService'
 import { suggestDifficulty } from '../utils/windResistance'
+import type { Bike } from '../services/bikes-api'
+import { BikeSelect } from '../components/bike-select/BikeSelect'
+import { useBikes } from '../components/bike-select/useBikes'
 import { RideDeleteDialog } from '../components/RideDeleteDialog/RideDeleteDialog'
 import { MileageSummaryCard } from '../components/mileage-summary-card/mileage-summary-card'
 import {
@@ -42,6 +45,8 @@ function HistoryTable({
   editedGasPriceSource,
   editedDifficulty,
   editedPrimaryTravelDirection,
+  bikes,
+  editedBikeId,
   loadingWeather,
   onStartEdit,
   onEditedRideDateTimeLocalChange,
@@ -56,6 +61,7 @@ function HistoryTable({
   onEditedGasPriceChange,
   onEditedDifficultyChange,
   onEditedPrimaryTravelDirectionChange,
+  onEditedBikeIdChange,
   onLoadWeather,
   onSaveEdit,
   onCancelEdit,
@@ -76,6 +82,8 @@ function HistoryTable({
   editedGasPriceSource: string
   editedDifficulty: string
   editedPrimaryTravelDirection: CompassDirection | ''
+  bikes: Bike[]
+  editedBikeId: number | null
   loadingWeather: boolean
   onStartEdit: (ride: RideHistoryRow) => void
   onEditedRideDateTimeLocalChange: (value: string) => void
@@ -90,6 +98,7 @@ function HistoryTable({
   onEditedGasPriceChange: (value: string) => void
   onEditedDifficultyChange: (value: string) => void
   onEditedPrimaryTravelDirectionChange: (value: CompassDirection | '') => void
+  onEditedBikeIdChange: (value: number | null) => void
   onLoadWeather: () => void
   onSaveEdit: (ride: RideHistoryRow) => void
   onCancelEdit: () => void
@@ -107,6 +116,7 @@ function HistoryTable({
         <tr>
           <th scope="col">Date</th>
           <th scope="col">Miles</th>
+          {bikes.length > 0 ? <th scope="col">Bike</th> : null}
           <th scope="col">Duration</th>
           <th scope="col">Temperature</th>
           <th scope="col">Gas Price</th>
@@ -161,6 +171,22 @@ function HistoryTable({
                 formatMiles(ride.miles)
               )}
             </td>
+            {bikes.length > 0 ? (
+              <td>
+                {editingRideId === ride.rideId ? (
+                  <div className="history-page-inline-editor">
+                    <BikeSelect
+                      id={`edit-ride-bike-${ride.rideId}`}
+                      bikes={bikes}
+                      value={editedBikeId}
+                      onChange={onEditedBikeIdChange}
+                    />
+                  </div>
+                ) : (
+                  (ride.bikeCode ?? '—')
+                )}
+              </td>
+            ) : null}
             <td>{formatRideDuration(ride.rideMinutes) || 'N/A'}</td>
             <td>
               {editingRideId === ride.rideId ? (
@@ -387,6 +413,8 @@ export function HistoryPage() {
   const [editedDifficulty, setEditedDifficulty] = useState<string>('')
   const [editedPrimaryTravelDirection, setEditedPrimaryTravelDirection] = useState<CompassDirection | ''>('')
   const [difficultyAutoSuggested, setDifficultyAutoSuggested] = useState<boolean>(false)
+  const { bikes } = useBikes()
+  const [editedBikeId, setEditedBikeId] = useState<number | null>(null)
 
   function applyLoadedWeather(weather: {
     temperature?: number
@@ -474,6 +502,7 @@ export function HistoryPage() {
     )
     setEditedDifficulty(ride.difficulty != null ? ride.difficulty.toString() : '')
     setEditedPrimaryTravelDirection((ride.primaryTravelDirection as CompassDirection | undefined) ?? '')
+    setEditedBikeId(ride.bikeId ?? null)
     setDifficultyAutoSuggested(false)
   }
 
@@ -606,6 +635,7 @@ export function HistoryPage() {
       weatherUserOverridden: weatherEditedManually,
       difficulty: editedDifficulty ? parseInt(editedDifficulty) : undefined,
       primaryTravelDirection: editedPrimaryTravelDirection || undefined,
+      bikeId: editedBikeId,
       // Version tokens are added to history rows in later tasks; use baseline v1 for now.
       expectedVersion: 1,
     })
@@ -637,6 +667,7 @@ export function HistoryPage() {
     setEditedGasPriceSource('')
     setEditedDifficulty('')
     setEditedPrimaryTravelDirection('')
+    setEditedBikeId(null)
     setDifficultyAutoSuggested(false)
 
     await loadHistory({
@@ -780,6 +811,9 @@ export function HistoryPage() {
           editedNote={editedNote}
           editedGasPrice={editedGasPrice}
           editedGasPriceSource={editedGasPriceSource}
+          bikes={bikes}
+          editedBikeId={editedBikeId}
+          onEditedBikeIdChange={setEditedBikeId}
           loadingWeather={loadingWeather}
           onStartEdit={handleStartEdit}
           onEditedRideDateTimeLocalChange={setEditedRideDateTimeLocal}
