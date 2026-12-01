@@ -77,7 +77,7 @@ src/BikeTracking.Frontend/src/
 ├── services/bikes-api.ts
 └── (touch) App.tsx, SettingsPage, RecordRidePage, HistoryPage edit, presets UI,
             import-rides page, year-stats-dashboard + advanced-dashboard pages & api types
-src/BikeTracking.Frontend/e2e/bikes.spec.ts
+src/BikeTracking.Frontend/tests/e2e/bikes.spec.ts
 ```
 
 **Structure Decision**: Existing web-app layout; follow how presets and expenses (receipts) are built.
