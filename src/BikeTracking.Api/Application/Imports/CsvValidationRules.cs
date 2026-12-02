@@ -19,7 +19,14 @@ public static class CsvValidationRules
         "M/d/yy",
     ];
 
-    public static IReadOnlyList<ImportValidationError> ValidateRow(ParsedCsvRow row)
+    /// <param name="activeBikeIdsByCode">
+    /// The rider's active bikes keyed by code (case-insensitive). When a row names a bike that is
+    /// not in it, the row is invalid; a blank bike is always fine.
+    /// </param>
+    public static IReadOnlyList<ImportValidationError> ValidateRow(
+        ParsedCsvRow row,
+        IReadOnlyDictionary<string, long>? activeBikeIdsByCode = null
+    )
     {
         var errors = new List<ImportValidationError>();
 
@@ -79,6 +86,21 @@ public static class CsvValidationRules
                     "INVALID_TEMP",
                     "Temp must be a numeric value.",
                     "Temp"
+                )
+            );
+        }
+
+        if (
+            row.Bike is not null
+            && (activeBikeIdsByCode is null || !activeBikeIdsByCode.ContainsKey(row.Bike))
+        )
+        {
+            errors.Add(
+                new ImportValidationError(
+                    row.RowNumber,
+                    "UNKNOWN_BIKE",
+                    $"Bike '{row.Bike}' is not one of your active bikes.",
+                    "Bike"
                 )
             );
         }

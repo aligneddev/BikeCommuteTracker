@@ -87,6 +87,18 @@ public sealed class EfImportJobRepository(BikeTrackingDbContext dbContext) : IIm
         );
     }
 
+    public async Task<IReadOnlyDictionary<string, long>> GetActiveBikeIdsByCodeAsync(
+        long riderId,
+        CancellationToken cancellationToken
+    )
+    {
+        var bikes = await dbContext
+            .Bikes.AsNoTracking()
+            .Where(x => x.RiderId == riderId && !x.IsRetired)
+            .ToListAsync(cancellationToken);
+        return bikes.ToDictionary(x => x.BikeCode, x => x.BikeId, StringComparer.OrdinalIgnoreCase);
+    }
+
     public async Task<IReadOnlyList<ImportRowEntity>> GetJobRowsAsync(
         long importJobId,
         CancellationToken cancellationToken

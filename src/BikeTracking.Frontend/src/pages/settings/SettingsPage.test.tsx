@@ -5,6 +5,7 @@ import { SettingsPage } from './SettingsPage'
 import * as usersApi from '../../services/users-api'
 import * as ridesService from '../../services/ridesService'
 import * as exportApi from '../../services/export-api'
+import * as bikesApi from '../../services/bikes-api'
 import { disposePwaBootstrap } from '../../services/pwa/bootstrap'
 
 vi.mock('../../services/users-api', () => ({
@@ -21,6 +22,10 @@ vi.mock('../../services/ridesService', () => ({
   deleteRidePreset: vi.fn(),
 }))
 
+vi.mock('../../services/bikes-api', () => ({
+  getBikes: vi.fn(),
+}))
+
 vi.mock('../../services/export-api', () => ({
   fetchExpensesCsv: vi.fn(),
   fetchRideHistoryZip: vi.fn(),
@@ -30,6 +35,7 @@ const mockGetUserSettings = vi.mocked(usersApi.getUserSettings)
 const mockSaveUserSettings = vi.mocked(usersApi.saveUserSettings)
 const mockGetRidePresets = vi.mocked(ridesService.getRidePresets)
 const mockCreateRidePreset = vi.mocked(ridesService.createRidePreset)
+const mockGetBikes = vi.mocked(bikesApi.getBikes)
 const mockFetchExpensesCsv = vi.mocked(exportApi.fetchExpensesCsv)
 const mockFetchRideHistoryZip = vi.mocked(exportApi.fetchRideHistoryZip)
 const mockUpdateRidePreset = vi.mocked(ridesService.updateRidePreset)
@@ -50,6 +56,7 @@ describe('SettingsPage', () => {
   beforeEach(() => {
     disposePwaBootstrap()
     vi.clearAllMocks()
+    mockGetBikes.mockResolvedValue({ ok: true, status: 200, data: { bikes: [] } })
     mockGetRidePresets.mockResolvedValue({ presets: [], generatedAtUtc: '2026-04-29T00:00:00Z' })
     mockCreateRidePreset.mockResolvedValue({
       presetId: 1,
@@ -998,6 +1005,61 @@ describe('SettingsPage', () => {
     await waitFor(() => {
       expect(mockFetchRideHistoryZip).toHaveBeenCalledTimes(1)
       expect(mockFetchExpensesCsv).toHaveBeenCalledTimes(1) // still only 1
+    })
+  })
+  describe('bikes', () => {
+    const emptySettings = {
+      ok: true,
+      status: 200,
+      data: {
+        hasSettings: false,
+        settings: {
+          averageCarMpg: null, yearlyGoalMiles: null, oilChangePrice: null, mileageRateCents: null,
+          locationLabel: null, latitude: null, longitude: null,
+          dashboardGallonsAvoidedEnabled: false, dashboardGoalProgressEnabled: false,
+          weatherApiKey: null, eiaGasApiKey: null, gasGrade: 'Regular' as const, updatedAtUtc: null,
+        },
+      },
+    }
+
+    const bike = (bikeId: number, bikeCode: string): bikesApi.Bike => ({
+      bikeId, name: `Bike ${bikeCode}`, bikeCode, hasPicture: false, startingMiles: 0,
+      rideMiles: 0, totalMiles: 0, rideCount: 0, isRetired: false, version: 1,
+    })
+
+    it('links to the bikes page', async () => {
+      mockGetUserSettings.mockResolvedValue(emptySettings)
+
+      render(<BrowserRouter><SettingsPage /></BrowserRouter>)
+
+      const link = await screen.findByRole('link', { name: /manage bikes/i })
+      expect(link).toHaveAttribute('href', '/bikes')
+    })
+
+    it('saves a preset with the chosen bike', async () => {
+      mockGetUserSettings.mockResolvedValue(emptySettings)
+      mockGetBikes.mockResolvedValue({ ok: true, status: 200, data: { bikes: [bike(5, 'COMM')] } })
+
+      render(<BrowserRouter><SettingsPage /></BrowserRouter>)
+
+      fireEvent.change(await screen.findByLabelText(/preset name/i), { target: { value: 'Commute' } })
+      fireEvent.change(screen.getByLabelText(/duration minutes/i), { target: { value: '30' } })
+      fireEvent.change(screen.getByLabelText(/^miles$/i), { target: { value: '7' } })
+      fireEvent.change(await screen.findByLabelText('Bike'), { target: { value: '5' } })
+      fireEvent.click(screen.getByRole('button', { name: /add preset/i }))
+
+      await waitFor(() =>
+        expect(mockCreateRidePreset).toHaveBeenCalledWith(expect.objectContaining({ bikeId: 5 }))
+      )
+    })
+
+    it('hides the preset bike select when the rider has no bikes', async () => {
+      mockGetUserSettings.mockResolvedValue(emptySettings)
+
+      render(<BrowserRouter><SettingsPage /></BrowserRouter>)
+
+      await screen.findByLabelText(/preset name/i)
+      expect(screen.queryByLabelText('Bike')).not.toBeInTheDocument()
     })
   })
 })

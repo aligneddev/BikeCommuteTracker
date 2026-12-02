@@ -11,6 +11,20 @@ import {
 import { suggestDifficulty } from '../utils/windResistance'
 import { getPwaSnapshot, subscribePwaSnapshot } from '../services/pwa/bootstrap'
 import { getConnectivityStatus, readOnlineState } from '../services/pwa/launch-context'
+import { BikeSelect } from '../components/bike-select/BikeSelect'
+import { resolveDefaultBikeId } from '../components/bike-select/resolveDefaultBikeId'
+import { useBikes } from '../components/bike-select/useBikes'
+import './RecordRidePage.css'
+
+function RideBike({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 64 40" aria-hidden="true">
+      <g className="ride-bike-wheel"><circle cx="12" cy="28" r="9" /><path d="M12 19v18M3 28h18" /></g>
+      <g className="ride-bike-wheel"><circle cx="52" cy="28" r="9" /><path d="M52 19v18M43 28h18" /></g>
+      <path d="M12 28l14-14h16l10 14M26 14l8 14h-22M42 14l-3-6h-4M26 14l-2-5h-5" />
+    </svg>
+  )
+}
 
 const EIA_GAS_PRICE_SOURCE = 'Source: U.S. Energy Information Administration (EIA)'
 
@@ -31,6 +45,16 @@ export function RecordRidePage() {
   const [gasPriceSource, setGasPriceSource] = useState<string>('')
   const [ridePresets, setRidePresets] = useState<RidePreset[]>([])
   const [selectedPresetId, setSelectedPresetId] = useState<number | null>(null)
+  const { bikes, lastUsedBikeId: loadedLastUsedBikeId, loaded: bikesLoaded } = useBikes()
+  const [recordedBikeId, setRecordedBikeId] = useState<number | null>(null)
+  // undefined = follow the default; a number or null (No bike) is the rider's explicit choice.
+  const [chosenBikeId, setChosenBikeId] = useState<number | null | undefined>(undefined)
+  // Default bike: the selected preset's bike, else the last used bike, else none.
+  const selectedPreset = ridePresets.find((p) => p.presetId === selectedPresetId)
+  const defaultBikeId = bikesLoaded
+    ? resolveDefaultBikeId(bikes, selectedPreset?.bikeId, recordedBikeId ?? loadedLastUsedBikeId)
+    : null
+  const bikeId = chosenBikeId === undefined ? defaultBikeId : chosenBikeId
 
   const [primaryTravelDirection, setPrimaryTravelDirection] = useState<CompassDirection | ''>('')
   const [difficulty, setDifficulty] = useState<string>('')
@@ -143,6 +167,7 @@ export function RecordRidePage() {
   useEffect(() => {
     rideDateTimeLocalRef.current = rideDateTimeLocal
   }, [rideDateTimeLocal])
+
 
   useEffect(() => {
     if (!rideDateTimeLocal) {
@@ -298,9 +323,12 @@ export function RecordRidePage() {
         difficulty: difficulty ? parseInt(difficulty) : undefined,
         primaryTravelDirection: primaryTravelDirection || undefined,
         selectedPresetId: selectedPresetId ?? undefined,
+        bikeId: bikeId ?? undefined,
       }
 
       const response = await recordRide(request)
+      if (bikeId !== null) setRecordedBikeId(bikeId)
+      setChosenBikeId(undefined)
       setSuccessMessage(`Ride recorded successfully (ID: ${response.rideId})`)
       await loadRidePresets()
       setSelectedPresetId(null)
@@ -340,7 +368,12 @@ export function RecordRidePage() {
 
   return (
     <div className="record-ride-page">
-      <h1>Record a Ride</h1>
+      <header className="record-ride-hero">
+        <p className="record-ride-kicker">Log a ride</p>
+        <h1>Record a Ride</h1>
+        <p className="record-ride-intro">Another trip in the books. Let&apos;s add it to your miles.</p>
+        <div className="record-ride-road" aria-hidden="true" />
+      </header>
       <p>Do you repeat rides often? Setup a <Link to="/settings">Ride Preset</Link>.</p>
       <p>
         Need to add past rides in bulk? <a href="/rides/import">Import rides from CSV</a>.
@@ -366,7 +399,12 @@ export function RecordRidePage() {
         </div>
       ) : null}
 
-      {successMessage && <div className="success-message">{successMessage}</div>}
+      {successMessage && (
+        <div className="success-message record-ride-success" role="status">
+          <RideBike className="ride-bike ride-bike-celebrate" />
+          <span>{successMessage} 🎉</span>
+        </div>
+      )}
       {errorMessage && <div className="error-message">{errorMessage}</div>}
 
       {ridePresets.length > 0 && (
@@ -376,7 +414,10 @@ export function RecordRidePage() {
             <select
               id="ridePreset"
               value={selectedPresetId ?? ''}
-              onChange={(e) => setSelectedPresetId(e.target.value ? parseInt(e.target.value) : null)}
+              onChange={(e) => {
+                setSelectedPresetId(e.target.value ? parseInt(e.target.value) : null)
+                setChosenBikeId(undefined) // a new preset brings its own bike
+              }}
             >
               <option value="">-- Select a preset --</option>
               {ridePresets.map((preset) => (
@@ -399,7 +440,13 @@ export function RecordRidePage() {
         </section>
       )}
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="record-ride-form">
+        {bikes.length > 0 && (
+          <div className="form-group">
+            <BikeSelect id="bikeId" bikes={bikes} value={bikeId} onChange={setChosenBikeId} />
+          </div>
+        )}
+
         <div className="form-group">
           <label htmlFor="rideDateTimeLocal">Date & Time</label>
           <input
@@ -630,9 +677,14 @@ export function RecordRidePage() {
           {gasPriceSource ? <p>{gasPriceSource}</p> : null}
         </div>
 
-        <button type="submit" disabled={submitting || connectivityStatus.isBlocked}>
+        <button type="submit" className="record-ride-submit" disabled={submitting || connectivityStatus.isBlocked}>
           {submitting ? 'Saving...' : 'Record Ride'}
         </button>
+        {submitting && (
+          <div className="record-ride-riding" role="status" aria-label="Saving your ride">
+            <RideBike className="ride-bike ride-bike-riding" />
+          </div>
+        )}
       </form>
     </div>
   )

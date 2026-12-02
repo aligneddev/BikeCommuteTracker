@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { BrowserRouter } from 'react-router-dom'
 import { HistoryPage } from './HistoryPage'
 import * as ridesService from '../services/ridesService'
+import * as bikesApi from '../services/bikes-api'
 
 vi.mock('../services/ridesService', () => ({
   getRideHistory: vi.fn(),
@@ -11,6 +12,10 @@ vi.mock('../services/ridesService', () => ({
   getGasPrice: vi.fn(),
   getRideWeather: vi.fn(),
   COMPASS_DIRECTIONS: ['North', 'NE', 'East', 'SE', 'South', 'SW', 'West', 'NW'],
+}))
+
+vi.mock('../services/bikes-api', () => ({
+  getBikes: vi.fn(),
 }))
 
 vi.mock('../utils/windResistance', () => ({
@@ -22,10 +27,34 @@ const mockEditRide = vi.mocked(ridesService.editRide)
 const mockDeleteRide = vi.mocked(ridesService.deleteRide)
 const mockGetGasPrice = vi.mocked(ridesService.getGasPrice)
 const mockGetRideWeather = vi.mocked(ridesService.getRideWeather)
+const mockGetBikes = vi.mocked(bikesApi.getBikes)
+
+function testBike(bikeId: number, bikeCode: string, isRetired = false): bikesApi.Bike {
+  return {
+    bikeId, name: `Bike ${bikeCode}`, bikeCode, hasPicture: false, startingMiles: 0,
+    rideMiles: 0, totalMiles: 0, rideCount: 0, isRetired, version: 1,
+  }
+}
+
+function historyWithRide(bikeId?: number, bikeCode?: string) {
+  return {
+    summaries: {
+      thisMonth: { miles: 5, rideCount: 1, period: 'thisMonth' as const },
+      thisYear: { miles: 5, rideCount: 1, period: 'thisYear' as const },
+      allTime: { miles: 5, rideCount: 1, period: 'allTime' as const },
+    },
+    filteredTotal: { miles: 5, rideCount: 1, period: 'filtered' as const },
+    rides: [{ rideId: 44, rideDateTimeLocal: '2026-03-20T10:30:00', miles: 5, bikeId, bikeCode }],
+    page: 1,
+    pageSize: 25,
+    totalRows: 1,
+  }
+}
 
 describe('HistoryPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockGetBikes.mockResolvedValue({ ok: true, status: 200, data: { bikes: [] } })
     mockGetGasPrice.mockResolvedValue({
       date: '2026-03-20',
       pricePerGallon: null,
@@ -1048,6 +1077,72 @@ describe('HistoryPage', () => {
       expect((screen.getByLabelText(/relative humidity/i) as HTMLInputElement).value).toBe('77')
       expect((screen.getByLabelText(/cloud cover/i) as HTMLInputElement).value).toBe('66')
       expect((screen.getByLabelText(/precipitation type/i) as HTMLInputElement).value).toBe('snow')
+    })
+  })
+  describe('bikes', () => {
+    it('shows the bike code in each row and a dash for rides without a bike', async () => {
+      mockGetBikes.mockResolvedValue({ ok: true, status: 200, data: { bikes: [testBike(1, 'COMM')] } })
+      mockGetRideHistory.mockResolvedValue(historyWithRide(1, 'COMM'))
+
+      render(<HistoryPage />)
+
+      expect(await screen.findByRole('columnheader', { name: 'Bike' })).toBeInTheDocument()
+      expect(screen.getByText('COMM')).toBeInTheDocument()
+    })
+
+    it('does not show a Bike column when the rider has no bikes', async () => {
+      mockGetRideHistory.mockResolvedValue(historyWithRide())
+
+      render(<HistoryPage />)
+
+      await screen.findByRole('button', { name: 'Edit' })
+      expect(screen.queryByRole('columnheader', { name: 'Bike' })).not.toBeInTheDocument()
+    })
+
+    it('edits a ride to another bike and sends the new bikeId', async () => {
+      mockGetBikes.mockResolvedValue({
+        ok: true, status: 200, data: { bikes: [testBike(1, 'AAAA'), testBike(2, 'BBBB')] },
+      })
+      mockGetRideHistory.mockResolvedValue(historyWithRide(1, 'AAAA'))
+      mockEditRide.mockResolvedValue({ ok: true, value: { rideId: 44, newVersion: 2, message: 'ok' } })
+
+      render(<HistoryPage />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+      const select = (await screen.findByLabelText('Bike')) as HTMLSelectElement
+      expect(select.value).toBe('1')
+      fireEvent.change(select, { target: { value: '2' } })
+      fireEvent.click(screen.getByRole('button', { name: /save/i }))
+
+      await waitFor(() =>
+        expect(mockEditRide).toHaveBeenCalledWith(44, expect.objectContaining({ bikeId: 2 }))
+      )
+    })
+
+    it('clears the bike when No bike is chosen', async () => {
+      mockGetBikes.mockResolvedValue({ ok: true, status: 200, data: { bikes: [testBike(1, 'AAAA')] } })
+      mockGetRideHistory.mockResolvedValue(historyWithRide(1, 'AAAA'))
+      mockEditRide.mockResolvedValue({ ok: true, value: { rideId: 44, newVersion: 2, message: 'ok' } })
+
+      render(<HistoryPage />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+      fireEvent.change(await screen.findByLabelText('Bike'), { target: { value: '' } })
+      fireEvent.click(screen.getByRole('button', { name: /save/i }))
+
+      await waitFor(() =>
+        expect(mockEditRide).toHaveBeenCalledWith(44, expect.objectContaining({ bikeId: null }))
+      )
+    })
+
+    it('keeps a retired bike selectable while editing a ride that already uses it', async () => {
+      mockGetBikes.mockResolvedValue({
+        ok: true, status: 200, data: { bikes: [testBike(1, 'AAAA'), testBike(3, 'OLDY', true)] },
+      })
+      mockGetRideHistory.mockResolvedValue(historyWithRide(3, 'OLDY'))
+
+      render(<HistoryPage />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+
+      expect(await screen.findByRole('option', { name: /OLDY.*retired/ })).toBeInTheDocument()
     })
   })
 })

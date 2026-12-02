@@ -1,3 +1,4 @@
+using BikeTracking.Api.Application.Bikes;
 using BikeTracking.Api.Contracts;
 using BikeTracking.Api.Infrastructure.Persistence;
 using BikeTracking.Domain.FSharp;
@@ -136,6 +137,11 @@ public sealed class GetAdvancedDashboardService(
 
         var difficultySection = BuildDifficultySection(rides);
 
+        var bikes = await dbContext
+            .Bikes.AsNoTracking()
+            .Where(b => b.RiderId == riderId)
+            .ToListAsync(cancellationToken);
+
         return new AdvancedDashboardResponse(
             SavingsWindows: savingsWindows,
             Suggestions: suggestions,
@@ -143,7 +149,8 @@ public sealed class GetAdvancedDashboardService(
             GeneratedAtUtc: DateTime.UtcNow,
             DifficultySection: difficultySection,
             Co2SavedPerMileLbs: AdvancedDashboardCalculations.Co2PerMileLbs,
-            TotalRideMinutes: RidingTimeRules.SumRecordedRideMinutes(rides)
+            TotalRideMinutes: RidingTimeRules.SumRecordedRideMinutes(rides),
+            MilesByBike: MilesByBikeBuilder.Build(rides, bikes, includeStartingMiles: true)
         );
     }
 

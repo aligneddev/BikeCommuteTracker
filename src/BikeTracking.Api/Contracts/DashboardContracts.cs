@@ -80,7 +80,9 @@ public sealed record YearStatsDashboardResponse(
     IReadOnlyList<YearStatsMileagePoint> MileageByMonth,
     IReadOnlyList<YearStatsSavingsPoint> SavingsByMonth,
     YearStatsDifficultySection Difficulty,
-    YearStatsWindResistanceSection WindResistance
+    YearStatsWindResistanceSection WindResistance,
+    /// <summary>Selected-year ride miles per bike; unassigned entry has a null BikeId.</summary>
+    IReadOnlyList<MilesByBikeItem>? MilesByBike = null
 );
 
 /// <summary>

@@ -130,6 +130,14 @@ export function AppHeader() {
             Ride History
           </NavLink>
           <NavLink
+            to="/bikes"
+            className={({ isActive }) =>
+              isActive ? 'nav-link nav-link-active' : 'nav-link'
+            }
+          >
+            Bikes
+          </NavLink>
+          <NavLink
             to="/expenses/entry"
             className={({ isActive }) =>
               isActive ? 'nav-link nav-link-active' : 'nav-link'

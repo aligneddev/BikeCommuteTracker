@@ -88,6 +88,23 @@ public sealed class EditRideService(
             );
         }
 
+        // A retired bike stays valid only when the ride already uses it.
+        if (request.BikeId.HasValue && request.BikeId != ride.BikeId)
+        {
+            var bikeUsable = await dbContext.Bikes.AnyAsync(
+                b => b.BikeId == request.BikeId.Value && b.RiderId == riderId && !b.IsRetired,
+                cancellationToken
+            );
+
+            if (!bikeUsable)
+            {
+                return EditRideResult.Failure(
+                    "VALIDATION_FAILED",
+                    "Selected bike does not exist, is retired, or does not belong to this rider."
+                );
+            }
+        }
+
         var existingRideDateTimeLocal = ride.RideDateTimeLocal;
         var rideDateTimeChanged = request.RideDateTimeLocal != existingRideDateTimeLocal;
         var userSettings = await dbContext
@@ -191,6 +208,7 @@ public sealed class EditRideService(
         ride.Difficulty = request.Difficulty;
         ride.PrimaryTravelDirection = newCanonicalDirection;
         ride.WindResistanceRating = newWindResistanceRating;
+        ride.BikeId = request.BikeId;
         ride.Version = currentVersion + 1;
 
         var utcNow = DateTime.UtcNow;

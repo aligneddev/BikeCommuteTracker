@@ -1,3 +1,4 @@
+import type { MilesByBikeItem } from "./bikes-api";
 import { getApiBaseUrl } from "./api-config";
 /** Savings metrics for a single calendar window (weekly, monthly, yearly, or all-time). */
 export interface AdvancedSavingsWindow {
@@ -93,6 +94,8 @@ export interface AdvancedDashboardResponse {
   reminders: AdvancedDashboardReminders;
   generatedAtUtc: string;
   difficultySection: AdvancedDashboardDifficultySection | null;
+  /** All-time starting + ride miles per bike; empty when the rider has no bikes. */
+  milesByBike?: MilesByBikeItem[];
   /**
    * Fixed CO2-saved-per-mile figure in pounds (0.90 lb/mile). A response-level
    * constant, not per-window; does not vary by user MPG/vehicle settings.

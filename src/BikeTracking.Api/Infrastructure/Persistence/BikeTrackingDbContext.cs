@@ -21,6 +21,7 @@ public sealed class BikeTrackingDbContext(DbContextOptions<BikeTrackingDbContext
     public DbSet<WeatherLookupEntity> WeatherLookups => Set<WeatherLookupEntity>();
     public DbSet<UserSettingsEntity> UserSettings => Set<UserSettingsEntity>();
     public DbSet<RidePresetEntity> RidePresets => Set<RidePresetEntity>();
+    public DbSet<BikeEntity> Bikes => Set<BikeEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -140,6 +141,10 @@ public sealed class BikeTrackingDbContext(DbContextOptions<BikeTrackingDbContext
                 .HasIndex(static x => new { x.RiderId, x.CreatedAtUtc })
                 .IsDescending(false, true)
                 .HasDatabaseName("IX_Rides_RiderId_CreatedAtUtc_Desc");
+
+            entity
+                .HasIndex(static x => new { x.RiderId, x.BikeId })
+                .HasDatabaseName("IX_Rides_RiderId_BikeId");
 
             // Foreign key to Users
             entity
@@ -546,6 +551,63 @@ public sealed class BikeTrackingDbContext(DbContextOptions<BikeTrackingDbContext
                 .WithMany()
                 .HasForeignKey(static x => x.RiderId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BikeEntity>(static entity =>
+        {
+            entity.ToTable(
+                "Bikes",
+                static tableBuilder =>
+                {
+                    tableBuilder.HasCheckConstraint(
+                        "CK_Bikes_BikeCode_Format",
+                        "length(\"BikeCode\") = 4 AND \"BikeCode\" NOT GLOB '*[^A-Z]*'"
+                    );
+                    tableBuilder.HasCheckConstraint(
+                        "CK_Bikes_StartingMiles_NonNegative",
+                        "CAST(\"StartingMiles\" AS REAL) >= 0"
+                    );
+                }
+            );
+
+            entity.HasKey(static x => x.BikeId);
+            entity.Property(static x => x.RiderId).IsRequired();
+            entity.Property(static x => x.Name).IsRequired().HasMaxLength(60);
+            entity.Property(static x => x.BikeCode).IsRequired().HasMaxLength(4);
+            entity.Property(static x => x.SerialNumber).HasMaxLength(60);
+            entity.Property(static x => x.PicturePath).HasMaxLength(260);
+            entity.Property(static x => x.StartingMiles).IsRequired().HasPrecision(10, 2);
+            entity.Property(static x => x.IsRetired).HasDefaultValue(false);
+            entity.Property(static x => x.CreatedAtUtc).IsRequired().HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(static x => x.UpdatedAtUtc).IsRequired().HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity
+                .Property(static x => x.Version)
+                .IsRequired()
+                .HasDefaultValue(1)
+                .IsConcurrencyToken();
+
+            entity
+                .HasIndex(static x => new { x.RiderId, x.BikeCode })
+                .IsUnique()
+                .HasDatabaseName("IX_Bikes_RiderId_BikeCode");
+
+            entity
+                .HasOne<UserEntity>()
+                .WithMany()
+                .HasForeignKey(static x => x.RiderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity
+                .HasMany<RideEntity>()
+                .WithOne()
+                .HasForeignKey(static x => x.BikeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity
+                .HasMany<RidePresetEntity>()
+                .WithOne()
+                .HasForeignKey(static x => x.BikeId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

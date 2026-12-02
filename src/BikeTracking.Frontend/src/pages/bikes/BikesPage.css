@@ -1,0 +1,112 @@
+.bikes-page {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--bike-ink);
+}
+
+.bikes-page-error {
+  color: var(--bike-error);
+}
+
+.bikes-page-success {
+  color: var(--bike-success);
+}
+
+.bikes-list {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bike-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--bike-border);
+  border-radius: 1.25rem;
+  background: var(--bike-surface);
+  box-shadow: 0 18px 40px rgb(18 32 51 / 9%);
+}
+
+.bike-card-retired {
+  opacity: 0.7;
+}
+
+.bike-card-picture {
+  display: grid;
+  flex: 0 0 5rem;
+  height: 5rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--bike-picture-bg);
+  font-size: 2rem;
+}
+
+.bike-card-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bike-card-body {
+  min-width: 0;
+}
+
+.bike-card-body h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.bike-card-code {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.bike-card-badge {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bike-badge);
+  font-size: 0.75rem;
+}
+
+.bike-card-miles {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.bike-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bikes-form {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--bike-border);
+  border-radius: 1rem;
+  background: var(--bike-surface);
+}
+
+.bikes-form input {
+  padding: 0.5rem;
+}
+
+.bikes-form-actions, .bikes-form-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bikes-form-prompt p {
+  flex-basis: 100%;
+  margin: 0;
+}

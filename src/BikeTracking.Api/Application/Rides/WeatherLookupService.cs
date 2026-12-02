@@ -125,7 +125,7 @@ public sealed class OpenMeteoWeatherLookupService(
             + "&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,relative_humidity_2m,cloud_cover,precipitation,weather_code"
             + "&temperature_unit=fahrenheit"
             + "&wind_speed_unit=mph"
-            + "&timezone=auto"
+            + "&timezone=UTC"
             + apiKeyParam;
         try
         {

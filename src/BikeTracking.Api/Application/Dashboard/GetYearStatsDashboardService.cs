@@ -1,3 +1,4 @@
+using BikeTracking.Api.Application.Bikes;
 using System.Globalization;
 using BikeTracking.Api.Contracts;
 using BikeTracking.Api.Infrastructure.Persistence;
@@ -60,6 +61,11 @@ public sealed class GetYearStatsDashboardService(
                 .SumAsync(e => (decimal?)e.Amount, cancellationToken)
             ?? 0m;
 
+        var bikes = await dbContext
+            .Bikes.AsNoTracking()
+            .Where(b => b.RiderId == riderId)
+            .ToListAsync(cancellationToken);
+
         return new YearStatsDashboardResponse(
             Year: year,
             HasDataForYear: hasDataForYear,
@@ -72,7 +78,8 @@ public sealed class GetYearStatsDashboardService(
             MileageByMonth: BuildMileageSeries(rides, year),
             SavingsByMonth: BuildSavingsSeries(rides, year, settings?.MileageRateCents),
             Difficulty: BuildDifficultySection(rides, year),
-            WindResistance: BuildWindResistanceSection(rides, year)
+            WindResistance: BuildWindResistanceSection(rides, year),
+            MilesByBike: MilesByBikeBuilder.Build(rides, bikes, includeStartingMiles: false)
         );
     }
 

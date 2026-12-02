@@ -141,6 +141,11 @@ public sealed class CsvRideImportServicePreviewTests
             CancellationToken cancellationToken
         ) => Task.FromResult<IReadOnlyList<ImportRowEntity>>([]);
 
+        public Task<IReadOnlyDictionary<string, long>> GetActiveBikeIdsByCodeAsync(
+            long riderId,
+            CancellationToken cancellationToken
+        ) => Task.FromResult<IReadOnlyDictionary<string, long>>(new Dictionary<string, long>());
+
         public Task ReloadJobAsync(ImportJobEntity job, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 

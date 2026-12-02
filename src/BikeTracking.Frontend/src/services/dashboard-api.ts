@@ -1,3 +1,4 @@
+import type { MilesByBikeItem } from "./bikes-api";
 import { getApiBaseUrl } from "./api-config";
 export interface DashboardMileageMetric {
   miles: number;
@@ -176,6 +177,8 @@ export interface YearStatsDashboardResponse {
   savingsByMonth: YearStatsSavingsPoint[];
   difficulty: YearStatsDifficultySection;
   windResistance: YearStatsWindResistanceSection;
+  /** Selected-year ride miles per bike; empty when the rider has no bikes. */
+  milesByBike?: MilesByBikeItem[];
 }
 
 /** Response shape from GET /api/dashboard/year-stats/years. */

@@ -66,6 +66,11 @@ public sealed class RidePresetService(BikeTrackingDbContext dbContext) : IRidePr
             );
         }
 
+        if (!await IsBikeUsableAsync(riderId, request.BikeId, null, cancellationToken))
+        {
+            return BikeNotUsable();
+        }
+
         var exists = await _dbContext.RidePresets.AnyAsync(
             x => x.RiderId == riderId && x.Name == request.Name,
             cancellationToken
@@ -89,6 +94,7 @@ public sealed class RidePresetService(BikeTrackingDbContext dbContext) : IRidePr
             ExactStartTimeLocal = exactTime,
             DurationMinutes = request.DurationMinutes,
             Miles = request.Miles,
+            BikeId = request.BikeId,
             LastUsedAtUtc = null,
             CreatedAtUtc = now,
             UpdatedAtUtc = now,
@@ -126,6 +132,11 @@ public sealed class RidePresetService(BikeTrackingDbContext dbContext) : IRidePr
             return RidePresetResult.Failure("PRESET_NOT_FOUND", "Ride preset was not found.");
         }
 
+        if (!await IsBikeUsableAsync(riderId, request.BikeId, existing.BikeId, cancellationToken))
+        {
+            return BikeNotUsable();
+        }
+
         var duplicateName = await _dbContext.RidePresets.AnyAsync(
             x => x.RiderId == riderId && x.RidePresetId != presetId && x.Name == request.Name,
             cancellationToken
@@ -145,6 +156,7 @@ public sealed class RidePresetService(BikeTrackingDbContext dbContext) : IRidePr
         existing.ExactStartTimeLocal = exactTime;
         existing.DurationMinutes = request.DurationMinutes;
         existing.Miles = request.Miles;
+        existing.BikeId = request.BikeId;
         existing.UpdatedAtUtc = DateTime.UtcNow;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -187,9 +199,32 @@ public sealed class RidePresetService(BikeTrackingDbContext dbContext) : IRidePr
             DurationMinutes: entity.DurationMinutes,
             Miles: entity.Miles,
             LastUsedAtUtc: entity.LastUsedAtUtc,
-            UpdatedAtUtc: entity.UpdatedAtUtc
+            UpdatedAtUtc: entity.UpdatedAtUtc,
+            BikeId: entity.BikeId
         );
     }
+
+    // Null is always fine; a retired bike is only accepted when the preset already uses it.
+    private async Task<bool> IsBikeUsableAsync(
+        long riderId,
+        long? bikeId,
+        long? currentBikeId,
+        CancellationToken cancellationToken
+    ) =>
+        bikeId is null
+        || await _dbContext.Bikes.AnyAsync(
+            b =>
+                b.BikeId == bikeId
+                && b.RiderId == riderId
+                && (!b.IsRetired || b.BikeId == currentBikeId),
+            cancellationToken
+        );
+
+    private static RidePresetResult BikeNotUsable() =>
+        RidePresetResult.Failure(
+            "VALIDATION_FAILED",
+            "Selected bike does not exist, is retired, or does not belong to this rider."
+        );
 }
 
 public sealed record RidePresetResult(bool IsSuccess, RidePresetDto? Preset, ErrorResponse? Error)

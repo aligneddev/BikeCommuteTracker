@@ -34,6 +34,7 @@ export interface ImportPreviewRow {
   isValid: boolean;
   errors: ImportValidationError[];
   duplicateMatches: ImportDuplicateMatch[];
+  bikeCode?: string | null;
 }
 
 export interface ImportPreviewResponse {

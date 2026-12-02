@@ -165,3 +165,23 @@
     width: 10.5rem;
   }
 }
+
+/* Phone widths: let the nav wrap onto its own row so the page never scrolls sideways. */
+@media (width <= 640px) {
+  .app-header-inner {
+    height: auto;
+    padding: 0.5rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .app-header-brand {
+    margin-right: auto;
+  }
+
+  .app-header-nav {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
+}
