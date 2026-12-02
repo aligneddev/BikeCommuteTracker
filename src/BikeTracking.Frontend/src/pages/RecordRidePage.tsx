@@ -14,6 +14,17 @@ import { getConnectivityStatus, readOnlineState } from '../services/pwa/launch-c
 import { BikeSelect } from '../components/bike-select/BikeSelect'
 import { resolveDefaultBikeId } from '../components/bike-select/resolveDefaultBikeId'
 import { useBikes } from '../components/bike-select/useBikes'
+import './RecordRidePage.css'
+
+function RideBike({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 64 40" aria-hidden="true">
+      <g className="ride-bike-wheel"><circle cx="12" cy="28" r="9" /><path d="M12 19v18M3 28h18" /></g>
+      <g className="ride-bike-wheel"><circle cx="52" cy="28" r="9" /><path d="M52 19v18M43 28h18" /></g>
+      <path d="M12 28l14-14h16l10 14M26 14l8 14h-22M42 14l-3-6h-4M26 14l-2-5h-5" />
+    </svg>
+  )
+}
 
 const EIA_GAS_PRICE_SOURCE = 'Source: U.S. Energy Information Administration (EIA)'
 
@@ -357,7 +368,12 @@ export function RecordRidePage() {
 
   return (
     <div className="record-ride-page">
-      <h1>Record a Ride</h1>
+      <header className="record-ride-hero">
+        <p className="record-ride-kicker">Log a ride</p>
+        <h1>Record a Ride</h1>
+        <p className="record-ride-intro">Another trip in the books. Let&apos;s add it to your miles.</p>
+        <div className="record-ride-road" aria-hidden="true" />
+      </header>
       <p>Do you repeat rides often? Setup a <Link to="/settings">Ride Preset</Link>.</p>
       <p>
         Need to add past rides in bulk? <a href="/rides/import">Import rides from CSV</a>.
@@ -383,7 +399,12 @@ export function RecordRidePage() {
         </div>
       ) : null}
 
-      {successMessage && <div className="success-message">{successMessage}</div>}
+      {successMessage && (
+        <div className="success-message record-ride-success" role="status">
+          <RideBike className="ride-bike ride-bike-celebrate" />
+          <span>{successMessage} 🎉</span>
+        </div>
+      )}
       {errorMessage && <div className="error-message">{errorMessage}</div>}
 
       {ridePresets.length > 0 && (
@@ -419,7 +440,7 @@ export function RecordRidePage() {
         </section>
       )}
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="record-ride-form">
         {bikes.length > 0 && (
           <div className="form-group">
             <BikeSelect id="bikeId" bikes={bikes} value={bikeId} onChange={setChosenBikeId} />
@@ -656,9 +677,14 @@ export function RecordRidePage() {
           {gasPriceSource ? <p>{gasPriceSource}</p> : null}
         </div>
 
-        <button type="submit" disabled={submitting || connectivityStatus.isBlocked}>
+        <button type="submit" className="record-ride-submit" disabled={submitting || connectivityStatus.isBlocked}>
           {submitting ? 'Saving...' : 'Record Ride'}
         </button>
+        {submitting && (
+          <div className="record-ride-riding" role="status" aria-label="Saving your ride">
+            <RideBike className="ride-bike ride-bike-riding" />
+          </div>
+        )}
       </form>
     </div>
   )

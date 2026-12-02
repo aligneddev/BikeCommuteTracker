@@ -30,6 +30,8 @@
   --bike-badge: #fef0c7;
   --bike-picture-bg: #eef4fb;
   --bike-error: #b42318;
+  --bike-error-surface: #fef3f2;
+  --bike-error-border: #fecdca;
   --bike-success: #067647;
 }
 
