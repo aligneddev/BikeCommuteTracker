@@ -1,0 +1,226 @@
+.record-ride-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--bike-ink);
+}
+
+.record-ride-hero {
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+  border-radius: 1.75rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 92% 8%, rgb(249 115 22 / 45%), transparent 32%),
+    linear-gradient(135deg, var(--dashboard-road) 0%, var(--dashboard-river) 55%, var(--dashboard-trail) 100%);
+  box-shadow: 0 18px 40px rgb(18 32 51 / 9%);
+}
+
+.record-ride-hero h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.1;
+}
+
+.record-ride-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--dashboard-sunrise);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.record-ride-intro {
+  margin: 0.6rem 0 0;
+  color: var(--dashboard-hero-text);
+}
+
+.record-ride-road {
+  height: 3px;
+  margin-top: 1rem;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--dashboard-lime) 0 14px, transparent 14px 28px);
+  background-size: 28px 100%;
+  animation: ride-road 1.2s linear infinite;
+}
+
+.record-ride-form {
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--bike-border);
+  border-radius: 1.25rem;
+  background: var(--bike-surface);
+  box-shadow: 0 18px 40px rgb(18 32 51 / 9%);
+}
+
+.record-ride-form .form-group {
+  margin-bottom: 1rem;
+}
+
+.record-ride-form label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--bike-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.record-ride-form input,
+.record-ride-form select,
+.record-ride-form textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--bike-border);
+  border-radius: 0.6rem;
+  font: inherit;
+}
+
+.record-ride-form input:focus,
+.record-ride-form select:focus,
+.record-ride-form textarea:focus {
+  outline: 2px solid var(--dashboard-river);
+  outline-offset: 1px;
+}
+
+.record-ride-submit {
+  width: 100%;
+  padding: 0.8rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dashboard-sun);
+  color: var(--dashboard-on-sun);
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgb(249 115 22 / 35%);
+}
+
+.record-ride-submit:hover:not(:disabled) {
+  background: var(--dashboard-sun-hover);
+}
+
+.record-ride-page .success-message,
+.record-ride-page .error-message {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.9rem;
+  font-weight: 600;
+}
+
+.record-ride-page .success-message {
+  color: var(--bike-success);
+  background: var(--dashboard-mint-surface);
+  border: 1px solid var(--dashboard-mint-border);
+}
+
+.record-ride-page .error-message {
+  color: var(--bike-error);
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+}
+
+/* Bike animations */
+.ride-bike {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ride-bike-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.record-ride-riding {
+  position: relative;
+  height: 3rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  color: var(--dashboard-river);
+  border-bottom: 3px dashed var(--bike-border);
+}
+
+.ride-bike-riding {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: 3.5rem;
+  animation: ride-across 2.2s linear infinite;
+}
+
+.ride-bike-riding .ride-bike-wheel {
+  animation: ride-spin 0.6s linear infinite;
+}
+
+.record-ride-success {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ride-bike-celebrate {
+  flex: none;
+  width: 3rem;
+  animation: ride-pop 0.9s ease-out both;
+}
+
+@keyframes ride-across {
+  from { transform: translateX(-4rem); }
+  to { transform: translateX(44rem); }
+}
+
+@keyframes ride-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ride-road {
+  to { background-position-x: -28px; }
+}
+
+@keyframes ride-pop {
+  0% { transform: translateX(-4rem) rotate(0); opacity: 0; }
+  60% { transform: translateX(0) rotate(-12deg); opacity: 1; }
+  100% { transform: translateX(0) rotate(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-ride-road,
+  .ride-bike-riding,
+  .ride-bike-riding .ride-bike-wheel,
+  .ride-bike-celebrate {
+    animation: none;
+  }
+
+  .ride-bike-riding {
+    left: 50%;
+  }
+}
+
+.record-ride-page .ride-presets {
+  margin-bottom: 1.5rem;
+}
+
+.record-ride-page .ride-presets .form-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.record-ride-page .ride-presets label {
+  flex-basis: 100%;
+  margin-bottom: 0;
+  color: var(--bike-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.record-ride-page .ride-presets select {
+  flex: 1 1 16rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--bike-border);
+  border-radius: 0.6rem;
+  font: inherit;
+}
