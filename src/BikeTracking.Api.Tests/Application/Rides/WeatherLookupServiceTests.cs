@@ -372,6 +372,52 @@ public sealed class WeatherLookupServiceTests
         await context.SaveChangesAsync();
     }
 
+    [Fact]
+    public async Task GetOrFetchAsync_Request_AsksForUtcTimestamps()
+    {
+        // The hour is matched against the UTC hour, so the API must return UTC timestamps.
+        // With timezone=auto the rows are local time and a 7am local ride reads the wrong hour.
+        await using var connection = new SqliteConnection("DataSource=:memory:");
+        await connection.OpenAsync();
+
+        await using var context = CreateSqliteContext(connection);
+        await context.Database.EnsureCreatedAsync();
+
+        Uri? capturedRequestUri = null;
+        var handler = new StubHandler(request =>
+        {
+            capturedRequestUri = request.RequestUri;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    CreateHourlyResponseJson(),
+                    Encoding.UTF8,
+                    "application/json"
+                ),
+            };
+        });
+        var factory = new StubHttpClientFactory(
+            new HttpClient(handler) { BaseAddress = new Uri("https://api.open-meteo.com") }
+        );
+        var config = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        var service = new OpenMeteoWeatherLookupService(
+            context,
+            factory,
+            config,
+            NullLogger<OpenMeteoWeatherLookupService>.Instance,
+            new FakeTimeProvider(new DateTimeOffset(2026, 4, 3, 0, 0, 0, TimeSpan.Zero))
+        );
+
+        await service.GetOrFetchAsync(
+            40.7128m,
+            -74.0060m,
+            new DateTime(2026, 4, 2, 9, 34, 0, DateTimeKind.Utc)
+        );
+
+        Assert.NotNull(capturedRequestUri);
+        Assert.Contains("timezone=UTC", capturedRequestUri!.Query);
+    }
+
     private static BikeTrackingDbContext CreateSqliteContext(SqliteConnection connection)
     {
         var options = new DbContextOptionsBuilder<BikeTrackingDbContext>()
