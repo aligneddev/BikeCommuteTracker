@@ -64,6 +64,9 @@ export function RecordRidePage() {
   const [submitting, setSubmitting] = useState<boolean>(false)
   const [loadingWeather, setLoadingWeather] = useState<boolean>(false)
   const [successMessage, setSuccessMessage] = useState<string>('')
+  // scrollY where the post-save climb started; 0 means not climbing
+  const [climbFromY, setClimbFromY] = useState<number>(0)
+  const climbRef = useRef<HTMLDivElement>(null)
   const [errorMessage, setErrorMessage] = useState<string>('')
   const rideDateTimeLocalRef = useRef<string>('')
   const connectivityStatus = getConnectivityStatus(pwaSnapshot.launchContext)
@@ -255,6 +258,22 @@ export function RecordRidePage() {
     setRideDateTimeLocal(`${datePart}${preset.exactStartTimeLocal}`)
   }
 
+  // Bike height follows scroll progress, so the climb matches the browser's own smooth-scroll speed
+  useEffect(() => {
+    if (climbFromY === 0) return
+    const endClimb = () => setClimbFromY(0)
+    const onScroll = () => {
+      climbRef.current?.style.setProperty('--climb', String(1 - window.scrollY / climbFromY))
+      if (window.scrollY <= 0) endClimb()
+    }
+    window.addEventListener('scroll', onScroll)
+    window.addEventListener('scrollend', endClimb)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scrollend', endClimb)
+    }
+  }, [climbFromY])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage('')
@@ -330,6 +349,11 @@ export function RecordRidePage() {
       if (bikeId !== null) setRecordedBikeId(bikeId)
       setChosenBikeId(undefined)
       setSuccessMessage(`Ride recorded successfully (ID: ${response.rideId})`)
+      setClimbFromY(window.scrollY)
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
       await loadRidePresets()
       setSelectedPresetId(null)
 
@@ -406,6 +430,11 @@ export function RecordRidePage() {
         </div>
       )}
       {errorMessage && <div className="error-message">{errorMessage}</div>}
+      {climbFromY > 0 && (
+        <div className="ride-bike-climb" ref={climbRef} aria-hidden="true">
+          <RideBike className="ride-bike" />
+        </div>
+      )}
 
       {ridePresets.length > 0 && (
         <section className="ride-presets">
