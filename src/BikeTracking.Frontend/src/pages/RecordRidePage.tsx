@@ -16,6 +16,8 @@ import { resolveDefaultBikeId } from '../components/bike-select/resolveDefaultBi
 import { useBikes } from '../components/bike-select/useBikes'
 import './RecordRidePage.css'
 
+const CLIMB_DURATION_MS = 1800
+
 function RideBike({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 64 40" aria-hidden="true">
@@ -258,7 +260,8 @@ export function RecordRidePage() {
     setRideDateTimeLocal(`${datePart}${preset.exactStartTimeLocal}`)
   }
 
-  // Bike height follows scroll progress, so the climb matches the browser's own smooth-scroll speed
+  // We drive the scroll ourselves (native smooth scroll is too fast and its speed is not settable);
+  // bike height follows scroll progress so the climb stays matched to the scroll.
   useEffect(() => {
     if (climbFromY === 0) return
     const endClimb = () => setClimbFromY(0)
@@ -266,11 +269,20 @@ export function RecordRidePage() {
       climbRef.current?.style.setProperty('--climb', String(1 - window.scrollY / climbFromY))
       if (window.scrollY <= 0) endClimb()
     }
+    const start = performance.now()
+    let frame = 0
+    const step = (now: number) => {
+      const t = Math.min((now - start) / CLIMB_DURATION_MS, 1)
+      const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 // ease-in-out
+      window.scrollTo({ top: climbFromY * (1 - eased) })
+      if (t < 1) frame = requestAnimationFrame(step)
+      else endClimb()
+    }
+    frame = requestAnimationFrame(step)
     window.addEventListener('scroll', onScroll)
-    window.addEventListener('scrollend', endClimb)
     return () => {
+      cancelAnimationFrame(frame)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('scrollend', endClimb)
     }
   }, [climbFromY])
 
@@ -349,11 +361,8 @@ export function RecordRidePage() {
       if (bikeId !== null) setRecordedBikeId(bikeId)
       setChosenBikeId(undefined)
       setSuccessMessage(`Ride recorded successfully (ID: ${response.rideId})`)
-      setClimbFromY(window.scrollY)
-      window.scrollTo({
-        top: 0,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      })
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.scrollTo({ top: 0 })
+      else setClimbFromY(window.scrollY)
       await loadRidePresets()
       setSelectedPresetId(null)
 

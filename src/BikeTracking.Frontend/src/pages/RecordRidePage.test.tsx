@@ -381,7 +381,7 @@ describe('RecordRidePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /record ride/i }))
 
     await waitFor(() => {
-      expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
+      expect(scrollTo).toHaveBeenCalled()
       expect(container.querySelector('.ride-bike-climb')).toBeInTheDocument()
     })
 
