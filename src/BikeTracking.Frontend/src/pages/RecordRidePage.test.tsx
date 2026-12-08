@@ -359,6 +359,41 @@ describe('RecordRidePage', () => {
       expect((screen.getByLabelText(/precipitation type/i) as HTMLInputElement).value).toBe('rain')
     })
   })
+  it('after a successful save, scrolls to the top while the bike climbs until the scroll ends', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 600 })
+    mockRecordRide.mockResolvedValue({
+      rideId: 51,
+      riderId: 1,
+      savedAtUtc: new Date().toISOString(),
+      eventStatus: 'Queued',
+    })
+
+    const { container } = render(
+      <BrowserRouter>
+        <RecordRidePage />
+      </BrowserRouter>
+    )
+
+    await waitFor(() => {
+      fireEvent.change(screen.getByLabelText(/miles/i), { target: { value: '10' } })
+    })
+    fireEvent.click(screen.getByRole('button', { name: /record ride/i }))
+
+    await waitFor(() => {
+      expect(scrollTo).toHaveBeenCalled()
+      expect(container.querySelector('.ride-bike-climb')).toBeInTheDocument()
+    })
+
+    window.scrollY = 0
+    fireEvent.scroll(window)
+    fireEvent(window, new Event('scrollend'))
+
+    await waitFor(() => {
+      expect(container.querySelector('.ride-bike-climb')).not.toBeInTheDocument()
+    })
+  })
+
   describe('bike selection', () => {
     const renderPage = () =>
       render(
