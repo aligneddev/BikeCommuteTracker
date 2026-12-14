@@ -86,3 +86,4 @@ __pycache__/
 .codevalid/ui/helpers/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+src/BikeTracking.Api/biketracking.local.zip

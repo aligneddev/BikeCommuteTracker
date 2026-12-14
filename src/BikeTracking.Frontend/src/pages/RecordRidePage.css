@@ -166,6 +166,24 @@
   animation: ride-pop 0.9s ease-out both;
 }
 
+/* --climb (0 to 1) is set from scroll progress by RecordRidePage */
+.ride-bike-climb {
+  --climb: 0;
+
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 10;
+  width: 3.5rem;
+  color: var(--dashboard-river);
+  pointer-events: none;
+  transform: translate(calc(var(--climb) * 40vw), calc(var(--climb) * (5rem - 100vh))) rotate(-25deg);
+}
+
+.ride-bike-climb .ride-bike-wheel {
+  animation: ride-spin 0.6s linear infinite;
+}
+
 @keyframes ride-across {
   from { transform: translateX(-4rem); }
   to { transform: translateX(44rem); }
@@ -206,6 +224,10 @@
 
   .ride-bike-riding {
     left: 50%;
+  }
+
+  .ride-bike-climb {
+    display: none;
   }
 }
 

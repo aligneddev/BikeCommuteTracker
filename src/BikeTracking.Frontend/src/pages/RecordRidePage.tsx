@@ -16,6 +16,8 @@ import { resolveDefaultBikeId } from '../components/bike-select/resolveDefaultBi
 import { useBikes } from '../components/bike-select/useBikes'
 import './RecordRidePage.css'
 
+const CLIMB_DURATION_MS = 1800
+
 function RideBike({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 64 40" aria-hidden="true">
@@ -64,6 +66,9 @@ export function RecordRidePage() {
   const [submitting, setSubmitting] = useState<boolean>(false)
   const [loadingWeather, setLoadingWeather] = useState<boolean>(false)
   const [successMessage, setSuccessMessage] = useState<string>('')
+  // scrollY where the post-save climb started; 0 means not climbing
+  const [climbFromY, setClimbFromY] = useState<number>(0)
+  const climbRef = useRef<HTMLDivElement>(null)
   const [errorMessage, setErrorMessage] = useState<string>('')
   const rideDateTimeLocalRef = useRef<string>('')
   const connectivityStatus = getConnectivityStatus(pwaSnapshot.launchContext)
@@ -255,6 +260,32 @@ export function RecordRidePage() {
     setRideDateTimeLocal(`${datePart}${preset.exactStartTimeLocal}`)
   }
 
+  // We drive the scroll ourselves (native smooth scroll is too fast and its speed is not settable);
+  // bike height follows scroll progress so the climb stays matched to the scroll.
+  useEffect(() => {
+    if (climbFromY === 0) return
+    const endClimb = () => setClimbFromY(0)
+    const onScroll = () => {
+      climbRef.current?.style.setProperty('--climb', String(1 - window.scrollY / climbFromY))
+      if (window.scrollY <= 0) endClimb()
+    }
+    const start = performance.now()
+    let frame = 0
+    const step = (now: number) => {
+      const t = Math.min((now - start) / CLIMB_DURATION_MS, 1)
+      const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 // ease-in-out
+      window.scrollTo({ top: climbFromY * (1 - eased) })
+      if (t < 1) frame = requestAnimationFrame(step)
+      else endClimb()
+    }
+    frame = requestAnimationFrame(step)
+    window.addEventListener('scroll', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [climbFromY])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage('')
@@ -330,6 +361,8 @@ export function RecordRidePage() {
       if (bikeId !== null) setRecordedBikeId(bikeId)
       setChosenBikeId(undefined)
       setSuccessMessage(`Ride recorded successfully (ID: ${response.rideId})`)
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.scrollTo({ top: 0 })
+      else setClimbFromY(window.scrollY)
       await loadRidePresets()
       setSelectedPresetId(null)
 
@@ -406,6 +439,11 @@ export function RecordRidePage() {
         </div>
       )}
       {errorMessage && <div className="error-message">{errorMessage}</div>}
+      {climbFromY > 0 && (
+        <div className="ride-bike-climb" ref={climbRef} aria-hidden="true">
+          <RideBike className="ride-bike" />
+        </div>
+      )}
 
       {ridePresets.length > 0 && (
         <section className="ride-presets">
