@@ -1,17 +1,20 @@
 {
   "integration": "speckit",
-  "version": "0.9.5",
+  "version": "1.5.1",
   "installed_at": "2026-04-14T16:06:35.580029+00:00",
   "files": {
-    ".specify/scripts/powershell/check-prerequisites.ps1": "81fa1f86fae9fa326c2c84d8de2a6fe9230d29b57dd48d8e31724181e9c14dd7",
-    ".specify/scripts/powershell/common.ps1": "d36db6a018f77377defe34d20025c2721a7950ce5e10646d500c9f0f2bb4b787",
-    ".specify/scripts/powershell/create-new-feature.ps1": "24b07de9e1084ebe11f3dc65466d279b0aa4dbff7e7b011dcf303d299e994c9d",
-    ".specify/scripts/powershell/setup-plan.ps1": "c4421bd2544a3b25fa07858f1c7cb854ef56a26a972853302e9763107da023cd",
-    ".specify/scripts/powershell/setup-tasks.ps1": "9a4de2b21de1378225fd8c766747e8f6f27825230156b802228214747d9c44f7",
-    ".specify/templates/checklist-template.md": "312eee8291dfa984b21f95ddd0ca778e7a1f0b3a64bfc470d79762a3e3f5d7b8",
+    ".specify/scripts/powershell/check-prerequisites.ps1": "a2e63a7eb20e14846aba3fdf25ad189da5d68f438e62553e8b1fc34315a8cc4e",
+    ".specify/scripts/powershell/common.ps1": "9eb4b79aa71bf7890244942ee5f3a0f7a411eef134a2d67532800a05b64b18dc",
+    ".specify/scripts/powershell/create-new-feature.ps1": "7d9089780ebfa314270e8d7e52e74415b60be6a1e2dd5806237185b435efbcdc",
+    ".specify/scripts/powershell/setup-plan.ps1": "d3258fad7e108cf249176377da346cff8ed9beb5a3691274907cbe21a3503ec1",
+    ".specify/scripts/powershell/setup-tasks.ps1": "c379dffe64787f6f4efa84d4685a58f4319ff853b6895b0c17041d00221fb4c9",
+    ".specify/templates/checklist-template.md": "3f4124a13ffbc0c2d8e979d9a08248f29ce53cc6c324a8303a6ae0d231b78836",
     ".specify/templates/constitution-template.md": "ce7549540fa45543cca797a150201d868e64495fdff39dc38246fb17bd4024b3",
-    ".specify/templates/plan-template.md": "3fdc12da2eb157def636948c157bfb638b265e70b2e3246a0e09c8d5db710e91",
+    ".specify/templates/plan-template.md": "be9514a65485395929e96be3e8ed3888da931d53ad181ec8996d830394c37452",
     ".specify/templates/spec-template.md": "3945437fc35cd30a5b2bf7beea680337c3516826d3efa5a6b92c4a7eca1ba28e",
-    ".specify/templates/tasks-template.md": "c731575d8099b3f871861186fbd1a592b51b2ba57fb99e1a0dab439ff6d5608f"
+    ".specify/templates/tasks-template.md": "c731575d8099b3f871861186fbd1a592b51b2ba57fb99e1a0dab439ff6d5608f",
+    ".specify/scripts/powershell/resolve-template.ps1": "e87810c30c8ccc15ef07a14836942a3190060ea1e17234cabfc29a273f2a46dc",
+    ".specify/scripts/powershell/markdown_sections.py": "b41b20010768e571ac007ecf6674be1df03f859a01e115ef8860dcf6932a4703",
+    ".specify/.gitignore": "0a61c5378b0bb2e0f85babff99c8b166f2170a2c12378cd17d929aa19296ec88"
   }
 }
