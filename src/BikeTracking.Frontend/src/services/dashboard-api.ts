@@ -1,5 +1,6 @@
 import type { MilesByBikeItem } from "./bikes-api";
 import { getApiBaseUrl } from "./api-config";
+import { authHeaders } from "./auth-session";
 export interface DashboardMileageMetric {
   miles: number;
   rideCount: number;
@@ -70,35 +71,10 @@ export interface DashboardResponse {
   generatedAtUtc: string;
 }
 
-
-const SESSION_KEY = "bike_tracking_auth_session";
-
-function getAuthHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    return headers;
-  }
-
-  return headers;
-}
-
 export async function getDashboard(): Promise<DashboardResponse> {
   const response = await fetch(`${getApiBaseUrl()}/api/dashboard`, {
     method: "GET",
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: true }),
   });
 
   if (!response.ok) {
@@ -190,7 +166,7 @@ export interface AvailableYearsResponse {
 export async function getYearStatsDashboard(year: number): Promise<YearStatsDashboardResponse> {
   const response = await fetch(`${getApiBaseUrl()}/api/dashboard/year-stats?year=${year}`, {
     method: "GET",
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: true }),
   });
 
   if (!response.ok) {
@@ -204,7 +180,7 @@ export async function getYearStatsDashboard(year: number): Promise<YearStatsDash
 export async function getAvailableYears(): Promise<AvailableYearsResponse> {
   const response = await fetch(`${getApiBaseUrl()}/api/dashboard/year-stats/years`, {
     method: "GET",
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: true }),
   });
 
   if (!response.ok) {

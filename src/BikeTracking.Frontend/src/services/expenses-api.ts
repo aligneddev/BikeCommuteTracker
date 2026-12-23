@@ -1,8 +1,6 @@
 import type { ApiResult, ErrorResponse } from "./users-api";
 import { getApiBaseUrl } from "./api-config";
-
-
-const SESSION_KEY = "bike_tracking_auth_session";
+import { authHeaders, getUserId, parseError } from "./auth-session";
 
 export interface RecordExpenseResponse {
   expenseId: number;
@@ -10,26 +8,6 @@ export interface RecordExpenseResponse {
   savedAtUtc: string;
   receiptAttached: boolean;
   receiptError?: string;
-}
-
-function getAuthHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {};
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    // Ignore malformed session payloads and continue unauthenticated.
-  }
-
-  return headers;
 }
 
 export interface ExpenseHistoryRow {
@@ -96,21 +74,8 @@ function resolveReceiptDownloadName(
 }
 
 function getAuthenticatedReceiptQuery(): string {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return "";
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      return `?userId=${encodeURIComponent(parsed.userId.toString())}`;
-    }
-  } catch {
-    // Ignore malformed session payloads and continue unauthenticated.
-  }
-
-  return "";
+  const userId = getUserId();
+  return userId ? `?userId=${encodeURIComponent(userId)}` : "";
 }
 
 export function getExpenseReceiptUrl(expenseId: number): string {
@@ -123,7 +88,7 @@ export async function downloadExpenseReceipt(
   const response = await fetch(
     `${getApiBaseUrl()}/api/expenses/${expenseId}/receipt`,
     {
-      headers: getAuthHeaders(),
+      headers: authHeaders({ json: false }),
     },
   );
 
@@ -147,12 +112,7 @@ export async function downloadExpenseReceipt(
     };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
 
   return {
     ok: false,
@@ -171,7 +131,7 @@ export async function getExpenseHistory(
   const qs = params.size > 0 ? `?${params.toString()}` : "";
 
   const response = await fetch(`${getApiBaseUrl()}/api/expenses${qs}`, {
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: false }),
   });
 
   if (response.ok) {
@@ -179,12 +139,7 @@ export async function getExpenseHistory(
     return { ok: true, status: response.status, data };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
   return { ok: false, status: response.status, error: parsedError };
 }
 
@@ -194,7 +149,7 @@ export async function editExpense(
 ): Promise<ApiResult<EditExpenseResponse, ErrorResponse>> {
   const response = await fetch(`${getApiBaseUrl()}/api/expenses/${expenseId}`, {
     method: "PUT",
-    headers: { ...getAuthHeaders(), "Content-Type": "application/json" },
+    headers: { ...authHeaders({ json: false }), "Content-Type": "application/json" },
     body: JSON.stringify(request),
   });
 
@@ -203,12 +158,7 @@ export async function editExpense(
     return { ok: true, status: response.status, data };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
   return { ok: false, status: response.status, error: parsedError };
 }
 
@@ -217,19 +167,14 @@ export async function deleteExpense(
 ): Promise<ApiResult<DeleteExpenseResponse, ErrorResponse>> {
   const response = await fetch(`${getApiBaseUrl()}/api/expenses/${expenseId}`, {
     method: "DELETE",
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: false }),
   });
 
   if (response.ok) {
     return { ok: true, status: response.status };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
   return { ok: false, status: response.status, error: parsedError };
 }
 
@@ -244,7 +189,7 @@ export async function uploadReceipt(
     `${getApiBaseUrl()}/api/expenses/${expenseId}/receipt`,
     {
       method: "PUT",
-      headers: getAuthHeaders(),
+      headers: authHeaders({ json: false }),
       body: formData,
     },
   );
@@ -253,12 +198,7 @@ export async function uploadReceipt(
     return { ok: true, status: response.status };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
   return { ok: false, status: response.status, error: parsedError };
 }
 
@@ -269,7 +209,7 @@ export async function deleteReceipt(
     `${getApiBaseUrl()}/api/expenses/${expenseId}/receipt`,
     {
       method: "DELETE",
-      headers: getAuthHeaders(),
+      headers: authHeaders({ json: false }),
     },
   );
 
@@ -277,12 +217,7 @@ export async function deleteReceipt(
     return { ok: true, status: response.status };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
   return { ok: false, status: response.status, error: parsedError };
 }
 
@@ -291,7 +226,7 @@ export async function recordExpense(
 ): Promise<ApiResult<RecordExpenseResponse, ErrorResponse>> {
   const response = await fetch(`${getApiBaseUrl()}/api/expenses`, {
     method: "POST",
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: false }),
     body: formData,
   });
 
@@ -304,12 +239,7 @@ export async function recordExpense(
     };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
 
   return {
     ok: false,

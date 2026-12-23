@@ -1,5 +1,6 @@
 import type { MilesByBikeItem } from "./bikes-api";
 import { getApiBaseUrl } from "./api-config";
+import { authHeaders } from "./auth-session";
 /** Savings metrics for a single calendar window (weekly, monthly, yearly, or all-time). */
 export interface AdvancedSavingsWindow {
   /** Window identifier matching the backend period key. */
@@ -108,36 +109,11 @@ export interface AdvancedDashboardResponse {
   totalRideMinutes: number;
 }
 
-
-
-const SESSION_KEY = "bike_tracking_auth_session";
-
-function getAuthHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    return headers;
-  }
-
-  return headers;
-}
-
 /** Fetches the advanced statistics dashboard for the authenticated user. */
 export async function getAdvancedDashboard(): Promise<AdvancedDashboardResponse> {
   const response = await fetch(`${getApiBaseUrl()}/api/dashboard/advanced`, {
     method: "GET",
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: true }),
   });
 
   if (!response.ok) {

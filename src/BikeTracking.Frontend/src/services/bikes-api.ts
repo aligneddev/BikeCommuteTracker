@@ -1,7 +1,6 @@
 import type { ApiResult, ErrorResponse } from "./users-api";
 import { getApiBaseUrl } from "./api-config";
-
-const SESSION_KEY = "bike_tracking_auth_session";
+import { authHeaders, getUserId, parseError } from "./auth-session";
 
 export interface Bike {
   bikeId: number;
@@ -43,33 +42,6 @@ export interface MilesByBikeItem {
   miles: number;
 }
 
-function getUserId(): string | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return null;
-    }
-    const parsed = JSON.parse(raw) as { userId?: number };
-    return typeof parsed.userId === "number" && parsed.userId > 0
-      ? parsed.userId.toString()
-      : null;
-  } catch {
-    return null; // Malformed session payloads continue unauthenticated.
-  }
-}
-
-function headers(json: boolean): Record<string, string> {
-  const result: Record<string, string> = {};
-  if (json) {
-    result["Content-Type"] = "application/json";
-  }
-  const userId = getUserId();
-  if (userId) {
-    result["X-User-Id"] = userId;
-  }
-  return result;
-}
-
 async function toResult<T>(response: Response): Promise<ApiResult<T, ErrorResponse>> {
   if (response.ok) {
     const hasBody = response.status !== 204;
@@ -80,12 +52,7 @@ async function toResult<T>(response: Response): Promise<ApiResult<T, ErrorRespon
     };
   }
 
-  let error: ErrorResponse | undefined;
-  try {
-    error = (await response.json()) as ErrorResponse;
-  } catch {
-    error = undefined; // Response was not JSON.
-  }
+  const error = await parseError(response);
   return { ok: false, status: response.status, error };
 }
 
@@ -96,7 +63,7 @@ async function send<T>(
 ): Promise<ApiResult<T, ErrorResponse>> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method,
-    headers: headers(body !== undefined),
+    headers: authHeaders({ json: body !== undefined }),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return toResult<T>(response);
@@ -131,7 +98,7 @@ export async function uploadBikePicture(
   form.append("picture", picture, fileName);
   const response = await fetch(`${getApiBaseUrl()}/api/bikes/${bikeId}/picture`, {
     method: "PUT",
-    headers: headers(false), // browser sets the multipart boundary
+    headers: authHeaders({ json: false }), // browser sets the multipart boundary
     body: form,
   });
   return toResult<void>(response);

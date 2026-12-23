@@ -1,16 +1,5 @@
 import { getApiBaseUrl } from "./api-config";
-const SESSION_KEY = "bike_tracking_auth_session";
-const SESSION_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-
-function nowIso(): string {
-  return new Date().toISOString();
-}
-
-function computeExpiryFromActivity(lastActivityUtcIso: string): string {
-  return new Date(
-    new Date(lastActivityUtcIso).getTime() + SESSION_WINDOW_MS,
-  ).toISOString();
-}
+import { parseError, refreshingAuthHeaders } from "./auth-session";
 
 export interface SignupRequest {
   name: string;
@@ -91,44 +80,6 @@ export interface ApiResult<TSuccess, TError = ErrorResponse> {
   retryAfterSeconds?: number;
 }
 
-function getAuthHeaders(contentTypeJson: boolean): Record<string, string> {
-  const headers: Record<string, string> = {};
-  if (contentTypeJson) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-
-    const parsed = JSON.parse(raw) as {
-      userId?: number;
-      userName?: string;
-      lastActivityAtUtc?: string;
-      expiresAtUtc?: string;
-    };
-
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      const lastActivityAtUtc = nowIso();
-      sessionStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({
-          ...parsed,
-          lastActivityAtUtc,
-          expiresAtUtc: computeExpiryFromActivity(lastActivityAtUtc),
-        }),
-      );
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    // Ignore malformed session payloads and continue unauthenticated.
-  }
-
-  return headers;
-}
-
 async function postJson<TSuccess, TError = ErrorResponse>(
   path: string,
   payload: unknown,
@@ -156,12 +107,7 @@ async function postJson<TSuccess, TError = ErrorResponse>(
     };
   }
 
-  let parsedError: TError | undefined;
-  try {
-    parsedError = (await response.json()) as TError;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError<TError>(response);
 
   return {
     ok: false,
@@ -175,7 +121,7 @@ async function getJson<TSuccess, TError = ErrorResponse>(
   path: string,
 ): Promise<ApiResult<TSuccess, TError>> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    headers: getAuthHeaders(false),
+    headers: refreshingAuthHeaders({ json: false }),
   });
 
   if (response.ok) {
@@ -187,12 +133,7 @@ async function getJson<TSuccess, TError = ErrorResponse>(
     };
   }
 
-  let parsedError: TError | undefined;
-  try {
-    parsedError = (await response.json()) as TError;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError<TError>(response);
 
   return {
     ok: false,
@@ -207,7 +148,7 @@ async function putJson<TSuccess, TError = ErrorResponse>(
 ): Promise<ApiResult<TSuccess, TError>> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: "PUT",
-    headers: getAuthHeaders(true),
+    headers: refreshingAuthHeaders({ json: true }),
     body: JSON.stringify(payload),
   });
 
@@ -220,12 +161,7 @@ async function putJson<TSuccess, TError = ErrorResponse>(
     };
   }
 
-  let parsedError: TError | undefined;
-  try {
-    parsedError = (await response.json()) as TError;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError<TError>(response);
 
   return {
     ok: false,

@@ -4,10 +4,7 @@ import {
   LogLevel,
 } from "@microsoft/signalr";
 import { getApiBaseUrl } from "./api-config";
-
-
-
-const SESSION_KEY = "bike_tracking_auth_session";
+import { getUserId } from "./auth-session";
 
 export type RealtimeConnectionState =
   | "connected"
@@ -37,29 +34,11 @@ export interface ImportProgressRealtimeSubscription {
   stop: () => Promise<void>;
 }
 
-function getUserIdHeader(): string | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return null;
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      return parsed.userId.toString();
-    }
-  } catch {
-    // Ignore malformed auth session values.
-  }
-
-  return null;
-}
-
 export async function subscribeToImportProgress(
   importJobId: number,
   handlers: ImportProgressRealtimeHandlers,
 ): Promise<ImportProgressRealtimeSubscription> {
-  const userId = getUserIdHeader();
+  const userId = getUserId()?.toString();
   const tokenQuery = encodeURIComponent(userId ?? "");
 
   const connection = new HubConnectionBuilder()

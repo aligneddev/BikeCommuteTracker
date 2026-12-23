@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from "./api-config";
+import { parseError, refreshingAuthHeaders } from "./auth-session";
 export type CompassDirection =
   | "North"
   | "NE"
@@ -222,69 +223,12 @@ export interface RideHistoryResponse {
   totalRows: number;
 }
 
-const SESSION_KEY = "bike_tracking_auth_session";
-const SESSION_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-
-function nowIso(): string {
-  return new Date().toISOString();
-}
-
-function computeExpiryFromActivity(lastActivityUtcIso: string): string {
-  return new Date(
-    new Date(lastActivityUtcIso).getTime() + SESSION_WINDOW_MS,
-  ).toISOString();
-}
-
-function getAuthHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-
-    const parsed = JSON.parse(raw) as {
-      userId?: number;
-      userName?: string;
-      lastActivityAtUtc?: string;
-      expiresAtUtc?: string;
-    };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      const lastActivityAtUtc = nowIso();
-      sessionStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({
-          ...parsed,
-          lastActivityAtUtc,
-          expiresAtUtc: computeExpiryFromActivity(lastActivityAtUtc),
-        }),
-      );
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    // Ignore malformed session payloads and continue unauthenticated.
-  }
-
-  return headers;
-}
-
 async function parseErrorMessage(
   response: Response,
   fallback: string,
 ): Promise<string> {
-  try {
-    const payload = (await response.json()) as { message?: string };
-    if (payload.message && payload.message.length > 0) {
-      return payload.message;
-    }
-  } catch {
-    // Response was not JSON.
-  }
-
-  return fallback;
+  const payload = await parseError(response);
+  return payload?.message || fallback;
 }
 
 export async function recordRide(
@@ -292,7 +236,7 @@ export async function recordRide(
 ): Promise<RecordRideSuccessResponse> {
   const response = await fetch(`${getApiBaseUrl()}/api/rides`, {
     method: "POST",
-    headers: getAuthHeaders(),
+    headers: refreshingAuthHeaders({ json: true }),
     body: JSON.stringify(request),
   });
 
@@ -314,7 +258,7 @@ export async function getGasPrice(
 
   const response = await fetch(`${getApiBaseUrl()}/api/rides/gas-price?${params.toString()}`, {
     method: "GET",
-    headers: getAuthHeaders(),
+    headers: refreshingAuthHeaders({ json: true }),
   });
 
   if (!response.ok) {
@@ -333,7 +277,7 @@ export async function getRideWeather(
     `${getApiBaseUrl()}/api/rides/weather?rideDateTimeLocal=${encodeURIComponent(rideDateTimeLocal)}`,
     {
       method: "GET",
-      headers: getAuthHeaders(),
+      headers: refreshingAuthHeaders({ json: true }),
     },
   );
 
@@ -349,7 +293,7 @@ export async function getRideWeather(
 export async function getRidePresets(): Promise<RidePresetsResponse> {
   const response = await fetch(`${getApiBaseUrl()}/api/rides/presets`, {
     method: "GET",
-    headers: getAuthHeaders(),
+    headers: refreshingAuthHeaders({ json: true }),
   });
 
   if (!response.ok) {
@@ -366,7 +310,7 @@ export async function createRidePreset(
 ): Promise<RidePreset> {
   const response = await fetch(`${getApiBaseUrl()}/api/rides/presets`, {
     method: "POST",
-    headers: getAuthHeaders(),
+    headers: refreshingAuthHeaders({ json: true }),
     body: JSON.stringify(request),
   });
 
@@ -387,7 +331,7 @@ export async function updateRidePreset(
     `${getApiBaseUrl()}/api/rides/presets/${presetId}`,
     {
       method: "PUT",
-      headers: getAuthHeaders(),
+      headers: refreshingAuthHeaders({ json: true }),
       body: JSON.stringify(request),
     },
   );
@@ -408,7 +352,7 @@ export async function deleteRidePreset(
     `${getApiBaseUrl()}/api/rides/presets/${presetId}`,
     {
       method: "DELETE",
-      headers: getAuthHeaders(),
+      headers: refreshingAuthHeaders({ json: true }),
     },
   );
 
@@ -427,7 +371,7 @@ export async function editRide(
 ): Promise<EditRideResult> {
   const response = await fetch(`${getApiBaseUrl()}/api/rides/${rideId}`, {
     method: "PUT",
-    headers: getAuthHeaders(),
+    headers: refreshingAuthHeaders({ json: true }),
     body: JSON.stringify(request),
   });
 
@@ -476,7 +420,7 @@ export async function editRide(
 export async function deleteRide(rideId: number): Promise<DeleteRideResult> {
   const response = await fetch(`${getApiBaseUrl()}/api/rides/${rideId}`, {
     method: "DELETE",
-    headers: getAuthHeaders(),
+    headers: refreshingAuthHeaders({ json: true }),
   });
 
   if (response.ok) {
@@ -558,7 +502,7 @@ export async function getRideHistory(
 
   const response = await fetch(url, {
     method: "GET",
-    headers: getAuthHeaders(),
+    headers: refreshingAuthHeaders({ json: true }),
   });
 
   if (!response.ok) {

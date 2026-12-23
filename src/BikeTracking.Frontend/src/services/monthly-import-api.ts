@@ -1,13 +1,12 @@
 import { getApiBaseUrl } from './api-config'
-import { type ApiResult, type ErrorResponse } from './users-api'
+import { authHeaders, parseError } from './auth-session'
+import { type ApiResult } from './users-api'
 import {
   type ImportCancelResponse,
   type ImportStartRequest,
   type ImportStartResponse,
   type ImportStatusResponse,
 } from './import-api'
-
-const SESSION_KEY = 'bike_tracking_auth_session'
 
 export interface MonthlyImportPreviewRequest {
   fileName: string
@@ -55,33 +54,10 @@ export interface MonthlyImportPreviewResponse {
   monthRows: MonthlyImportMonthRow[]
 }
 
-function getAuthHeaders(contentTypeJson: boolean): Record<string, string> {
-  const headers: Record<string, string> = {}
-  if (contentTypeJson) {
-    headers['Content-Type'] = 'application/json'
-  }
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY)
-    if (!raw) {
-      return headers
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number }
-    if (typeof parsed.userId === 'number' && parsed.userId > 0) {
-      headers['X-User-Id'] = parsed.userId.toString()
-    }
-  } catch {
-    // ignore malformed session
-  }
-
-  return headers
-}
-
 async function postJson<TSuccess>(path: string, payload: unknown): Promise<ApiResult<TSuccess>> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: 'POST',
-    headers: getAuthHeaders(true),
+    headers: authHeaders({ json: true }),
     body: JSON.stringify(payload),
   })
 
@@ -89,31 +65,21 @@ async function postJson<TSuccess>(path: string, payload: unknown): Promise<ApiRe
     return { ok: true, status: response.status, data: (await response.json()) as TSuccess }
   }
 
-  let parsedError: ErrorResponse | undefined
-  try {
-    parsedError = (await response.json()) as ErrorResponse
-  } catch {
-    parsedError = undefined
-  }
+  const parsedError = await parseError(response)
 
   return { ok: false, status: response.status, error: parsedError }
 }
 
 async function getJson<TSuccess>(path: string): Promise<ApiResult<TSuccess>> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    headers: getAuthHeaders(false),
+    headers: authHeaders({ json: false }),
   })
 
   if (response.ok) {
     return { ok: true, status: response.status, data: (await response.json()) as TSuccess }
   }
 
-  let parsedError: ErrorResponse | undefined
-  try {
-    parsedError = (await response.json()) as ErrorResponse
-  } catch {
-    parsedError = undefined
-  }
+  const parsedError = await parseError(response)
 
   return { ok: false, status: response.status, error: parsedError }
 }

@@ -1,9 +1,6 @@
 import type { ApiResult, ErrorResponse } from "./users-api";
 import { getApiBaseUrl } from "./api-config";
-
-
-
-const SESSION_KEY = "bike_tracking_auth_session";
+import { authHeaders, parseError } from "./auth-session";
 
 export interface ExpenseImportPreviewResponse {
   jobId: number;
@@ -68,39 +65,6 @@ export interface ExpenseImportStatusResponse {
   summary: ExpenseImportSummaryResponse | null;
 }
 
-function getAuthHeaders(contentTypeJson: boolean): Record<string, string> {
-  const headers: Record<string, string> = {};
-  if (contentTypeJson) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    return headers;
-  }
-
-  return headers;
-}
-
-async function parseError(
-  response: Response,
-): Promise<ErrorResponse | undefined> {
-  try {
-    return (await response.json()) as ErrorResponse;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function previewExpenseImport(
   request: ExpenseImportPreviewRequest,
 ): Promise<ApiResult<ExpenseImportPreviewResponse, ErrorResponse>> {
@@ -109,7 +73,7 @@ export async function previewExpenseImport(
 
   const response = await fetch(`${getApiBaseUrl()}/api/expense-imports/preview`, {
     method: "POST",
-    headers: getAuthHeaders(false),
+    headers: authHeaders({ json: false }),
     body: formData,
   });
 
@@ -136,7 +100,7 @@ export async function confirmExpenseImport(
     `${getApiBaseUrl()}/api/expense-imports/${jobId}/confirm`,
     {
       method: "POST",
-      headers: getAuthHeaders(true),
+      headers: authHeaders({ json: true }),
       body: JSON.stringify(request),
     },
   );
@@ -162,7 +126,7 @@ export async function getExpenseImportStatus(
   const response = await fetch(
     `${getApiBaseUrl()}/api/expense-imports/${jobId}/status`,
     {
-      headers: getAuthHeaders(false),
+      headers: authHeaders({ json: false }),
     },
   );
 
@@ -186,7 +150,7 @@ export async function deleteExpenseImport(
 ): Promise<ApiResult<void, ErrorResponse>> {
   const response = await fetch(`${getApiBaseUrl()}/api/expense-imports/${jobId}`, {
     method: "DELETE",
-    headers: getAuthHeaders(false),
+    headers: authHeaders({ json: false }),
   });
 
   if (response.ok) {

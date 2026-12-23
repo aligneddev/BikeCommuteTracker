@@ -1,9 +1,6 @@
-import { type ApiResult, type ErrorResponse } from "./users-api";
+import { type ApiResult } from "./users-api";
 import { getApiBaseUrl } from "./api-config";
-
-
-
-const SESSION_KEY = "bike_tracking_auth_session";
+import { authHeaders, parseError } from "./auth-session";
 
 export interface ImportPreviewRequest {
   fileName: string;
@@ -90,36 +87,13 @@ export interface ImportCancelResponse {
   cancelledAtUtc: string;
 }
 
-function getAuthHeaders(contentTypeJson: boolean): Record<string, string> {
-  const headers: Record<string, string> = {};
-  if (contentTypeJson) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    // Ignore malformed auth session values.
-  }
-
-  return headers;
-}
-
 async function postJson<TSuccess>(
   path: string,
   payload: unknown,
 ): Promise<ApiResult<TSuccess>> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     method: "POST",
-    headers: getAuthHeaders(true),
+    headers: authHeaders({ json: true }),
     body: JSON.stringify(payload),
   });
 
@@ -131,12 +105,7 @@ async function postJson<TSuccess>(
     };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
 
   return {
     ok: false,
@@ -147,7 +116,7 @@ async function postJson<TSuccess>(
 
 async function getJson<TSuccess>(path: string): Promise<ApiResult<TSuccess>> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    headers: getAuthHeaders(false),
+    headers: authHeaders({ json: false }),
   });
 
   if (response.ok) {
@@ -158,12 +127,7 @@ async function getJson<TSuccess>(path: string): Promise<ApiResult<TSuccess>> {
     };
   }
 
-  let parsedError: ErrorResponse | undefined;
-  try {
-    parsedError = (await response.json()) as ErrorResponse;
-  } catch {
-    parsedError = undefined;
-  }
+  const parsedError = await parseError(response);
 
   return {
     ok: false,
@@ -201,7 +165,7 @@ export function cancelImport(
 
 export async function downloadSampleCsv(): Promise<void> {
   const response = await fetch(`${getApiBaseUrl()}/api/rides/csv-sample`, {
-    headers: getAuthHeaders(false),
+    headers: authHeaders({ json: false }),
   });
 
   if (!response.ok) {

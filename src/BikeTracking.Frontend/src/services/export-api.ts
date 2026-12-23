@@ -1,26 +1,5 @@
 import { getApiBaseUrl } from "./api-config";
-
-const SESSION_KEY = "bike_tracking_auth_session";
-
-function getAuthHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {};
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return headers;
-    }
-
-    const parsed = JSON.parse(raw) as { userId?: number };
-    if (typeof parsed.userId === "number" && parsed.userId > 0) {
-      headers["X-User-Id"] = parsed.userId.toString();
-    }
-  } catch {
-    // Ignore malformed session payloads and continue unauthenticated.
-  }
-
-  return headers;
-}
+import { authHeaders } from "./auth-session";
 
 /**
  * Downloads all expense records for the authenticated rider as a UTF-8 CSV file.
@@ -28,7 +7,7 @@ function getAuthHeaders(): Record<string, string> {
  */
 export async function fetchExpensesCsv(): Promise<void> {
   const response = await fetch(`${getApiBaseUrl()}/api/exports/expenses`, {
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: false }),
   });
 
   if (!response.ok) {
@@ -58,7 +37,7 @@ export async function fetchExpensesCsv(): Promise<void> {
  */
 export async function fetchRideHistoryZip(): Promise<void> {
   const response = await fetch(`${getApiBaseUrl()}/api/exports/rides`, {
-    headers: getAuthHeaders(),
+    headers: authHeaders({ json: false }),
   });
 
   if (!response.ok) {
